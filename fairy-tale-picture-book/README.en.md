@@ -1,6 +1,6 @@
-# workbuddy-skill-picture-book
+# fairy-tale-picture-book
 
-[中文](README.md) | English
+[← Back to workbuddy-skills](../README.md) · [中文](README.md) | English
 
 **Fairy Tale Picture Book (Photo-Customized) / 童话故事绘本（照片定制）** — A WorkBuddy skill package (compatible with Agent Skill conventions) for creating personalized fairy tale picture books from uploaded photos.
 
@@ -45,7 +45,7 @@ Examples below are generated from a real 20-page family storybook (*Starlight Re
 ## Repository Structure
 
 ```text
-workbuddy-skill-picture-book/
+fairy-tale-picture-book/
 ├── SKILL.md                           # Core skill entry (WorkBuddy spec, v2.5.0): 4-step workflow & CLI triggers
 ├── assets/
 │   └── picture_book_template.html     # Interactive HTML e-book template (single-page flip, double spread, scroll & print)
@@ -116,9 +116,10 @@ The skill follows a strict four-step closed loop balancing literary warmth and c
 
 ### Use as a WorkBuddy Skill
 
-1. **Clone or download this repository into your WorkBuddy skills directory**:
+1. **Clone this repository and copy `fairy-tale-picture-book/` into your WorkBuddy skills directory**:
    ```bash
-   git clone https://github.com/stevenzyk/workbuddy-skill-picture-book.git ~/.workbuddy/skills/fairy-tale-picture-book
+   git clone https://github.com/stevenzyk/workbuddy-skills.git
+   cp -r workbuddy-skills/fairy-tale-picture-book ~/.workbuddy/skills/fairy-tale-picture-book
    ```
    > Alternatively, package the skill files as a `.zip` archive (with top-level folder `fairy-tale-picture-book/`) and upload it via WorkBuddy desktop or the WorkBuddy Open Platform.
 
@@ -170,5 +171,5 @@ When iterating on or extending this skill, follow the **"Separate Rules from Sto
 ## Privacy & License
 
 - **Privacy & Portraits**: User-uploaded personal photos must be used strictly for creating the requested picture book and never shared externally.
-- **Author**: Steven的能量场 (Skill `v2.4.0`)
+- **Author**: Steven的能量场 (Skill `v2.5.0`)
 - **License**: Licensed under the [Apache License 2.0](LICENSE).

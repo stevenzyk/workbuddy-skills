@@ -1,6 +1,6 @@
-# workbuddy-skill-picture-book
+# fairy-tale-picture-book
 
-中文 | [English](README.en.md)
+[← 返回技能合集 / Back to workbuddy-skills](../README.md) · 中文 | [English](README.en.md)
 
 **童话故事绘本（照片定制） / Fairy Tale Picture Book** —— 一个面向 WorkBuddy（兼容 Agent Skill 规范）的定制绘本创作技能包。
 
@@ -45,7 +45,7 @@
 ## 目录结构
 
 ```text
-workbuddy-skill-picture-book/
+fairy-tale-picture-book/
 ├── SKILL.md                           # 技能核心入口（WorkBuddy 规范，v2.5.0）：四步工作流与脚本调用
 ├── assets/
 │   └── picture_book_template.html     # 可单页翻页 / 双页对开 / 滚动阅读与打印的 HTML 电子绘本模板
@@ -116,9 +116,10 @@ workbuddy-skill-picture-book/
 
 ### 作为 WorkBuddy Skill 使用
 
-1. **克隆或下载本仓库到 WorkBuddy 技能目录**：
+1. **克隆本仓库并将 `fairy-tale-picture-book/` 复制到 WorkBuddy 技能目录**：
    ```bash
-   git clone https://github.com/stevenzyk/workbuddy-skill-picture-book.git ~/.workbuddy/skills/fairy-tale-picture-book
+   git clone https://github.com/stevenzyk/workbuddy-skills.git
+   cp -r workbuddy-skills/fairy-tale-picture-book ~/.workbuddy/skills/fairy-tale-picture-book
    ```
    > 也可以将技能文件打包为 `.zip`（顶层目录为 `fairy-tale-picture-book/`），在 WorkBuddy 客户端或开放平台直接上传导入。
 
@@ -170,5 +171,5 @@ python scripts/build_pdf.py ./book ./book_12inch.pdf 305 229 150 --crop-watermar
 ## 隐私与协议
 
 - **肖像与隐私**：用户上传的人物照片仅用于当前绘本创作流程，严禁擅自外传或挪作他用。
-- **作者**：Steven的能量场（Skill 版本 `v2.4.0`）
+- **作者**：Steven的能量场（Skill 版本 `v2.5.0`）
 - **开源协议**：本项目基于 [Apache License 2.0](LICENSE) 开源。

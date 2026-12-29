@@ -3,7 +3,7 @@
 > **WorkBuddy Skill**：面向 B2B 销售、BD 与售前团队的客户行业动态与项目情报自动抓取摘要技能。
 > **WorkBuddy Skill**: Automated B2B customer intelligence, tender/bid monitoring, and sales lead digest for sales, BD, and pre-sales teams.
 
-[效果预览 / Output Showcase](#效果预览--output-showcase) | [中文文档](#中文文档) | [English Documentation](#english-documentation)
+[← 返回技能合集 / Back to workbuddy-skills](../README.md) | [效果预览 / Output Showcase](#效果预览--output-showcase) | [中文文档](#中文文档) | [English Documentation](#english-documentation)
 
 - **当前版本 / Version**：`v2.0.0`
 - **作者 / Author**：Steven的能量场
@@ -107,7 +107,7 @@
 ### 仓库结构
 
 ```text
-WorkBuddy-skill-customer-intel-digest/
+customer-intel-digest/
 ├── customer-intel-digest/                # WorkBuddy 技能核心包（打包上传对象）
 │   ├── SKILL.md                          # 技能主定义（市场元数据、6步流程、跨模型护栏、Gotchas）
 │   ├── assets/
@@ -131,9 +131,10 @@ WorkBuddy-skill-customer-intel-digest/
 
 1. 克隆本仓库并运行校验打包脚本：
    ```bash
-   python3 tools/package_and_verify.py
+   # 在 workbuddy-skills 仓库根目录执行（或在 customer-intel-digest/ 目录内执行 python3 tools/package_and_verify.py）
+   python3 customer-intel-digest/tools/package_and_verify.py
    ```
-2. 在 WorkBuddy 中点击 **添加技能（Add Skill）→ 上传技能（Upload Skill）**，选择生成的 `dist/customer-intel-digest-v2.0.0.zip`（或直接选择 `customer-intel-digest/` 文件夹）。
+2. 在 WorkBuddy 中点击 **添加技能（Add Skill）→ 上传技能（Upload Skill）**，选择生成的 `customer-intel-digest/dist/customer-intel-digest-v2.0.0.zip`（或直接选择 `customer-intel-digest/customer-intel-digest/` 文件夹）。
 
 #### 方式二：常用对话指令示例
 
@@ -164,7 +165,7 @@ WorkBuddy-skill-customer-intel-digest/
 ### Repository Layout
 
 ```text
-WorkBuddy-skill-customer-intel-digest/
+customer-intel-digest/
 ├── customer-intel-digest/                # Core WorkBuddy skill package (upload target)
 │   ├── SKILL.md                          # Main skill spec (metadata, 6-step workflow, guardrails, gotchas)
 │   ├── assets/
@@ -187,10 +188,11 @@ WorkBuddy-skill-customer-intel-digest/
 #### 1. Validate & Package Locally
 
 ```bash
-python3 tools/package_and_verify.py
+# Run from the workbuddy-skills repo root (or run `python3 tools/package_and_verify.py` inside customer-intel-digest/)
+python3 customer-intel-digest/tools/package_and_verify.py
 ```
 
-Upload the generated `dist/customer-intel-digest-v2.0.0.zip` (or import the `customer-intel-digest/` folder directly) via WorkBuddy **Add Skill → Upload Skill**.
+Upload the generated `customer-intel-digest/dist/customer-intel-digest-v2.0.0.zip` (or import the `customer-intel-digest/customer-intel-digest/` folder directly) via WorkBuddy **Add Skill → Upload Skill**.
 
 #### 2. Example Prompts
 
