@@ -1,12 +1,12 @@
 ---
 trigger: glob
-globs: "customer-intel-digest/**"
-description: "WorkBuddy skill package authoring checklist, frontmatter limits, schema invariants, and guardrail strings for editing customer-intel-digest/."
+globs: "customer-intel-digest/customer-intel-digest/**"
+description: "WorkBuddy skill package authoring checklist, frontmatter limits, schema invariants, and guardrail strings for editing customer-intel-digest/customer-intel-digest/."
 ---
 
-# `customer-intel-digest/` 编辑规范与校验清单
+# `customer-intel-digest/customer-intel-digest/` 编辑规范与校验清单
 
-编辑 `customer-intel-digest/` 下任意文件时，必须遵守以下硬性约束（均由 `tools/package_and_verify.py` 自动校验）：
+编辑 `customer-intel-digest/customer-intel-digest/` 下任意文件时，必须遵守以下硬性约束（均由 `customer-intel-digest/tools/package_and_verify.py` 自动校验）：
 
 1. **精确文件集与防截断**
    - 保持精确 6 个文件：`SKILL.md`、`assets/report_template.md`、`references/customers.example.json`、`references/onboarding_and_schema.md`、`references/search_playbook.md`、`references/state_and_profiles.md`。
@@ -38,4 +38,4 @@ description: "WorkBuddy skill package authoring checklist, frontmatter limits, s
    - 维持零脚本纯 Markdown 工作流，指令保持结构清晰、条件明确、自带正反例，确保强模型与轻量模型均能稳定执行且不跨平台依赖 Python/Shell。
 
 7. **修改后必做**
-   - 运行 `python3 tools/package_and_verify.py`，确认全部 `[PASS]` 且退出码为 `0`。
+   - 在仓库根目录运行 `python3 customer-intel-digest/tools/package_and_verify.py`，确认全部 `[PASS]` 且退出码为 `0`。
