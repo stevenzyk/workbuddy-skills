@@ -1,27 +1,27 @@
 ---
 name: customer-intel-digest
-version: 2.0.0
+version: 2.1.0
 author: "Steven的能量场"
-display_name: 客户行业动态与项目信息自动抓取摘要
-display_name_en: Customer Intel Digest
-description: 自动抓取、核验并汇总目标客户的行业动态、招投标/项目进展与竞品动作，或管理监控客户名单。当用户要求监控/追踪某客户动态、生成客户情报日报或周报、查询中标/招标信息、监控竞品在目标客户处的动作、挖掘销售商机线索，或要求添加/查看/修改监控客户配置时使用。不适用于无特定目标客户的宏观行业白皮书撰写、内部纯销售财务报表统计、或通用网页爬虫脚本开发。
-description_zh: 面向销售、BD与售前团队的客户情报自动化技能。支持对话式配置监控客户与我方产品画像，从公开网络、官网/公众号及可选内部知识库抓取客户招投标、签约融资、人事变动与竞品动作，经日期核验与增量去重后产出结构化日报/周报及IM群速览。
-description_en: Automated B2B customer intelligence skill for sales, BD, and pre-sales teams. Supports guided customer watchlist and product offering setup, aggregates tenders/bids, partnerships, funding, executive changes, and competitor moves from web sources, official channels, and optional internal docs, applies date verification and deduplication, and delivers structured Markdown digests.
+display_name: "客户背调与招投标雷达（免Key）"
+display_name_en: "B2B Customer Intel & Tender Radar"
+description: "免API Key、零脚本开箱即用！帮B2B销售、BD、售前、市场与采购团队一键完成拜访前客户背调、招投标与中标公告监控、竞品动作追踪、供应商风险排查及行业商机日报/周报。支持零配置单客30天速查背调（含破冰话术与避雷点）、多客户清单监控与Excel批量导入、正文发布日期硬核验、增量语义去重与IM群转发速览。当用户说做客户背调、拜访前调研、查某公司中标/招标/标讯、监控客户动态、竞品监控、查企业风险预警、生成客户情报日报/周报、或添加/导入/管理监控客户时触发。不适用于无特定目标企业的宏观行业白皮书、内部纯销售财务报表统计或通用网页爬虫脚本开发。"
+description_zh: "无需API Key与本地Python，零弹窗开箱即用！一句话做拜访前30天客户背调与破冰话术，或自动追踪多客户招投标、签约扩产、风险预警与竞品动态；支持Excel批量建库、防幻觉日期核验与工作日企微定时推送。"
+description_en: "Zero API key, zero-script B2B intelligence skill for sales, BD, pre-sales, market, and procurement teams. Run instant 30-day pre-call customer briefings with talking points, or monitor tenders, wins, funding, risks, and competitor moves with strict date verification, Excel watchlist import, scriptless dedupe, and IM-ready summaries."
 examples_zh:
-  - "帮我添加监控客户：万胜智能，重点关注招投标和扩产动态"
-  - "生成今日所有监控客户的情报日报，并结合我方产品提炼商机"
-  - "追踪某省能源集团最近7天的招标公告和竞品动作"
+  - "明天要拜访宁德时代，帮我做一份最近30天的招投标、扩产与经营动态背调简报"
+  - "帮我查一下汇川技术最近7天的中标项目、合作签约和风险动态，输出可发群速览"
+  - "我方主营工业MES与数字化方案，把比亚迪、阳光电源加入监控清单并立刻跑一次30天商机扫描"
 examples_en:
-  - "Add customer Wansheng Smart to my watchlist, focusing on tenders and expansion news"
-  - "Generate today's customer intelligence digest and highlight actionable sales leads"
-  - "Track bidding announcements and competitor moves for Provincial Energy Group over the past 7 days"
+  - "Prepare a 30-day pre-call briefing on CATL covering tenders, expansions, risks, and outreach angles"
+  - "Check Inovance Technology's bid wins, partnerships, and risk signals from the past 7 days with an IM summary"
+  - "We sell industrial MES—add BYD and Sungrow to my watchlist and run an initial 30-day opportunity scan"
 ---
 
-# 客户行业动态与项目信息自动抓取摘要（v2.0）
+# 客户背调与招投标雷达（v2.1 · 免 API Key / 零脚本）
 
 ## 一、核心定位与数据路径铁律
 
-本技能将分散的公开标讯、企业新闻、官网/公众号动态及团队内部背景，自动聚合为按客户维度组织、映射我方产品商机的结构化情报简报（日报/周报）。
+本技能将分散的公开标讯、企业新闻、官网/公众号动态及团队内部背景，自动聚合为面向销售/BD/售前/市场/采购的**访前背调简报**或按客户维度组织、映射我方产品商机的结构化情报简报（日报/周报/基线扫描）。
 
 ### 全局固定存储路径（读写前必看）
 
@@ -35,19 +35,24 @@ examples_en:
 | **成品日报/周报** | `<当前工作目录>/customer-intel-YYYY-MM-DD.md`（周报为 `customer-intel-week-YYYY-WW.md`） | 若用户显式指定输出路径则按用户指定保存 |
 
 > **路径禁令**：严禁向技能安装包目录（`~/.workbuddy/skills/customer-intel-digest/`）内写入任何用户配置或运行时状态文件；严禁直接拿技能包内的 `references/customers.example.json` 示例客户去执行联网抓取。
+>
+> **权限与云端容错兜底**：若因系统安全策略限制无法访问 `.workbuddy` 隐藏目录，或当前处于云电脑无本机持久化目录环境，请明确提示用户可在 WorkBuddy「设置 → 本地文件访问范围」放行路径，并支持本次自动降级读写 `<当前工作目录>/customer-intel-data/`（绝不静默报错中断）。
 
 ---
 
 ## 二、意图路由（第一步先判分支）
 
-收到用户指令后，先按以下 3 条分支精准分流：
+收到用户指令后，先按以下 4 条分支精准分流：
 
-1. **分支 A · 配置管理意图**（用户说“添加/新增/修改/删除监控客户”“配置我方产品”“查看当前监控名单”）：
-   - 按需读取 `@references/onboarding_and_schema.md`，执行引导式问答配置并写入 `~/.workbuddy/data/customer-intel-digest/customers.json`，完成后询问用户是否立即运行抓取。
+1. **分支 A · 配置管理与批量导入**（用户说“添加/新增/修改/删除监控客户”“导入 Excel/CSV 客户名单”“配置我方产品”“查看当前监控名单”）：
+   - 按需读取 `@references/onboarding_and_schema.md`，支持对话式逐条维护，**也支持直接解析用户上传/指定的本地 `.xlsx` / `.csv` 客户名单批量建库**并写入 `~/.workbuddy/data/customer-intel-digest/customers.json`。完成后推荐立即执行一次 **近 30 天基线扫描**（沉淀历史画像与存量商机，避免首次跑 24h 日报出现全空落差）。
 2. **分支 B · 常规运行但尚未初始化配置**（用户说“生成今日客户日报”，未在对话中点名具体客户，且 `~/.workbuddy/data/customer-intel-digest/customers.json` 不存在或 `customers` 为空数组）：
-   - 读取 `@references/onboarding_and_schema.md` 与 `@references/customers.example.json`，明确告知用户尚未配置监控客户，并发起首轮轻量问答（询问首个要监控的客户名称及我方主营产品），**绝对禁止用模板里的“示例集团”假数据执行搜索**。
-3. **分支 C · 执行情报抓取与报告生成**（`customers.json` 已有真实客户，或用户在对话中直接点名了本次要抓取的客户名）：
-   - 若用户在对话中临时指定客户（如“帮我查一下近7天宁德时代的招投标和动态”），以对话指令为准直接进入下方工作流（可读取全局 `customers.json` 中的 `our_context` 辅助分析商机，无需回写 `customers.json`）。
+   - 读取 `@references/onboarding_and_schema.md` 与 `@references/customers.example.json`，明确告知用户尚未配置监控客户，并发出两条零门槛选项：**① 直接报 1 家公司名，先免费跑一份 30 天访前背调看效果**；或 **② 告诉我方主营产品 + 首批监控客户名单（或直接拖入 Excel 客户表）正式建库**。**绝对禁止用模板里的“示例集团”假数据执行搜索**。
+3. **分支 C1 · 单客访前背调 / 临时速查模式（零配置快车道）**（用户说“明天要拜访 XX”“做一份 XX 客户背调”“帮我查一下 XX 最近中标/招投标/风险”等直接点名企业，且未走长期日报流程）：
+   - 无需强制建库即可立即执行！若用户未显式指定时间范围，默认锁定 **最近 30 天**（显式指定如“近 7 天”则以用户指令为准）；可只读加载全局 `customers.json` 中的 `our_context` 辅助匹配商机，无需回写 `customers.json` 或画像文件。
+   - 输出时额外启用 `@assets/report_template.md` 中的**「拜访前破冰话术与避雷提示」**模块，零配置秒出高价值决策简报。
+4. **分支 C2 · 已入库监控客户的日报 / 周报 / 基线扫描**：
+   - 日报默认最近 24 小时、周报默认最近 7 天、首次建库基线扫描默认最近 30 天。
    - 严格按下方「三、标准 6 步工作流」顺序执行。
 
 ---
@@ -58,11 +63,11 @@ examples_en:
 
 ### 步骤 1：加载配置、历史状态与时间标尺
 
-1. 读取 `~/.workbuddy/data/customer-intel-digest/customers.json`，提取 `our_context`（我方产品/方案、告警金额阈值 `alert_amount_threshold_wan`，未配置则默认 `500` 万元）与目标 `customers` 列表。
-2. 读取 `~/.workbuddy/data/customer-intel-digest/state/seen_items.json`（文件不存在则在内存中视为空列表 `[]`）及目标客户对应的 `profiles/<客户名>.json`（不存在则跳过）。
+1. 读取 `~/.workbuddy/data/customer-intel-digest/customers.json`（若受限则按权限兜底降级），提取 `our_context`（我方产品/方案、告警金额阈值 `alert_amount_threshold_wan`，未配置则默认 `500` 万元）与目标 `customers` 列表。
+2. 读取 `~/.workbuddy/data/customer-intel-digest/state/seen_items.json`（文件不存在则在内存中视为空列表 `[]`）及目标客户对应的 `profiles/<客户名>.json`（不存在则跳过；分支 C1 临时背调仅在客户已入库时读取）。
 3. **锁定公历时间窗口**：结合系统当前日期计算精确起止日期 `[START_DATE, END_DATE]`：
-   - 日报默认：最近 24 小时（昨日至今日）；
-   - 周报默认：最近 7 天；
+   - 分支 C1 单客访前背调默认：**最近 30 天**；
+   - 分支 C2 日报默认：**最近 24 小时（昨日至今日）**；周报默认：**最近 7 天**；首次建库基线扫描默认：**最近 30 天**；
    - 用户显式指定时间范围时以用户指定为准。
 
 ### 步骤 2：按布尔分桶策略执行检索（必读 `@references/search_playbook.md`）
@@ -71,7 +76,7 @@ examples_en:
 
 1. **单客户检索配额硬上限（3–4 次搜索）**：对每个客户使用布尔组合查询（桶 1：招投标强信号；桶 2：签约/融资/人事/重大公告；桶 3：客户业务关键词；桶 4：竞品同现[仅配置了竞品时执行]）。**单客户联网搜索不得超过 5 次**，禁止把每个词拆成十几条独立搜索耗尽上下文。
 2. **官网与公众号补充**：若配置了直达 `watch_targets.news_url` 可调用网页读取工具抓取最新列表；若仅配置了根域名 `official_site`，改用 `site:<域名>` 搜索代替盲抓首页。
-3. **内部资料库自适应**：仅当客户配置 `internal_sources.enabled` 为 `true` **且**当前环境可用知识库检索工具时，检索内部档案；若工具不可用或未启用，**静默跳过本子步，严禁报错中断**。
+3. **内部资料库与可选连接器自适应**：仅当客户配置 `internal_sources.enabled` 为 `true` **且**当前环境可用知识库检索工具时，检索内部档案；若当前环境已授权工商风控连接器（如全维度等），可按需补充核验股权/司法风险；若工具不可用或未授权，**静默跳过本子步，严禁报错中断**。
 4. **多客户调度策略**：
    - 目标客户 `1–3` 家：在主流程内逐家完成检索；
    - 目标客户 `>= 4` 家：若当前环境支持并行子代理（Subagents），按每组 `2–3` 家客户拆分并行检索汇总；若不支持子代理，按 `priority: "high"` 优先顺序逐家执行，**严禁偷懒漏搜排在后面的客户**。
@@ -86,6 +91,7 @@ examples_en:
 3. **语义键增量去重**：按 `state_and_profiles.md` 生成清洗后 URL 与结构化语义键 `客户简称|事件类型|核心标的或金额`，与 `seen_items.json` 比对：
    - URL 相同或语义键实质一致 → 视为已报旧闻，直接跳过；
    - **阶段跃迁例外**：若历史记录为`招标公告`或`预中标/中标候选人`，本次新抓到`正式中标公告/签约`，属于实质进展升级，**必须作为新条目正常上报**。
+   - **临时背调豁免**：分支 C1 单客访前背调需呈现客户近 30 天完整动态，不受 `seen_items.json` 已读跳过影响。
 
 ### 步骤 4：重大事件分级与置顶判定
 
@@ -102,26 +108,31 @@ examples_en:
 动笔撰写前，**必须读取 `@assets/report_template.md`**，严格遵守以下质量控制准则：
 
 1. **商机映射具象化**：结合 `our_context.offerings`（我方主营产品/解决方案）推导每条高价值动态对我方的具体切入点。若未配置 `our_context`，基于客户所属行业与事件本身给出具体可执行的商务动作（如“跟进招标文件获取截止时间”），**严禁写“建议关注合作机会”这类空泛套话**。
-2. **来源标签严格隔离（禁止混淆！）**：
+2. **访前背调增强模块**：若为分支 C1 单客访前背调模式，务必输出「拜访前破冰话术与避雷提示」（3 句基于真实动态的开场白/切入话术 + 1–2 个需提前核实的风险点）；常规多客日报自动省略该模块。
+3. **来源标签严格隔离（禁止混淆！）**：
    - 本次公开网络抓取的新增事实：句末附可点击来源 `[来源](真实URL)`；
    - 从 `profiles/<客户名>.json` 读取的往期公开沉淀事件：**必须标注 `[历史轨迹]`**（严禁误标为 `[内部]`！）；
    - 从团队内部知识库检索到的会议纪要/CRM记录：**必须标注 `[内部纪要]`**。
-3. **静默客户单行折叠**：本期无任何 🔴/🟡 新增公开动态的客户，**禁止在「二、分客户明细」中展开空白章节或罗列 `- 无`**，统一收拢至明细末尾单行提示：`> 📭 **本期无新增公开动态客户（X 家）**：客户A、客户B...`。
-4. **落盘前 5 项强制自检（Self-Check Gate）**：
+4. **静默客户单行折叠**：本期无任何 🔴/🟡 新增公开动态的客户，**禁止在「二、分客户明细」中展开空白章节或罗列 `- 无`**，统一收拢至明细末尾单行提示：`> 📭 **本期无新增公开动态客户（X 家）**：客户A、客户B...`。
+5. **可选导出与连接器软联动（零强依赖）**：若用户要求「发给老板看 / 导出表格 / 同步在线文档」，可按需额外输出单文件交互式 HTML 简报、CRM 可导入 CSV 线索表，或在已授权腾讯文档/飞书连接器时同步追加线索（未连接时静默跳过并保留 Markdown 报告）。
+6. **落盘前 5 项强制自检（Self-Check Gate）**：
    - [ ] 每条公开动态均附有搜索结果中真实存在的原始 URL（零编造链接）？
    - [ ] 所有条目发布日期均已核验在时间窗口内（未详者已标 `[日期未详]` 且未置顶）？
    - [ ] `[历史轨迹]` 与 `[内部纪要]` 标签未混用？
    - [ ] 无新增动态的客户已合并折叠，未出现连续空白 `- 无`？
    - [ ] 模板中所有 `{{...}}` 占位符均已替换为真实内容或按规则整段省略？
 
-### 步骤 6：保存报告与更新持久化状态
+### 步骤 6：保存报告、更新持久化状态与留存引导
 
-1. 将校验通过的报告写入 `<当前工作目录>/customer-intel-YYYY-MM-DD.md`（周报为 `customer-intel-week-YYYY-WW.md`）。
-2. 按 `@references/state_and_profiles.md` 规范，将新增条目的语义键合并写入 `~/.workbuddy/data/customer-intel-digest/state/seen_items.json`，并将中标/招标/签约/融资/高管变动事件沉淀至对应 `~/.workbuddy/data/customer-intel-digest/profiles/<客户名>.json`（整文件输出合法格式化 JSON，单客户保留上限防止体积膨胀；临时查询未入库客户不写画像）。
+1. 将校验通过的报告写入 `<当前工作目录>/customer-intel-YYYY-MM-DD.md`（周报为 `customer-intel-week-YYYY-WW.md`；分支 C1 单客背调为 `customer-brief-<客户简称>-YYYY-MM-DD.md`）。
+2. 按 `@references/state_and_profiles.md` 规范，将新增条目的语义键合并写入 `~/.workbuddy/data/customer-intel-digest/state/seen_items.json`，并将中标/招标/签约/融资/高管变动事件沉淀至对应 `~/.workbuddy/data/customer-intel-digest/profiles/<客户名>.json`（整文件输出合法格式化 JSON，单客户保留上限防止体积膨胀；分支 C1 临时查询未入库客户不写画像和去重表）。
 3. 在对话中向用户回复：
    - 若存在 🔴 高等级事件，第一行用一句话醒目预警；
    - 附上报告中的「IM 群转发速览」纯文本块，方便用户一键复制发群；
    - 告知完整 Markdown 报告的保存路径。
+4. **自然转化与高频留存钩子（仅限交互式对话展示，无人值守定时任务静默跳过）**：
+   - 若本次为**分支 C1 临时单客背调**且该客户不在 `customers.json` 中，末尾追加一行提示：*「💡 需要把【客户简称】加入长期监控清单吗？入库后只需一句话就能追踪每日增量变化。」*
+   - 若本次为**首次完成正式日报或 30 天基线扫描**，末尾追加一行提示：*「⏰ 想要每个工作日早上 8:30 自动收到企微/微信商机预警？直接对我说“帮我创建一个工作日早 8:30 的客户情报定时任务”即可一键配置。」*
 
 ---
 
@@ -134,18 +145,24 @@ examples_en:
 
 ---
 
-## 五、每日定时自动化接入说明
+## 五、每日定时自动化与企微推送配置指南
 
-在 WorkBuddy 中创建每日定时任务时，请使用如下自包含提示词（无需依赖历史会话上下文）：
+在 WorkBuddy「自动化 / 定时任务」中配置无人值守晨报时，请直接复制下方自包含提示词：
 
-> 请调用 `customer-intel-digest` 技能，读取 `~/.workbuddy/data/customer-intel-digest/customers.json` 中的全部客户与我方配置，抓取最近 24 小时的行业动态与项目招投标信息，生成结构化日报保存至指定归档目录，并同步更新去重状态与客户画像。
+> 请调用 `customer-intel-digest` 技能，以无人值守模式执行（勿暂停追问、勿输出引导钩子）：读取 `~/.workbuddy/data/customer-intel-digest/customers.json` 中的全部客户与我方配置，抓取最近 24 小时的行业动态与项目招投标信息，生成结构化日报保存至当前工作目录，同步更新去重状态与客户画像，并在最终回复顶部直接输出「IM 群转发速览」纯文本块。
+
+**推荐参数与防漏发提示**：
+- **执行频率**：每个工作日 `08:30`（核对系统时区为东八区）。
+- **推送渠道**：勾选推送至 **企业微信 / 微信**（团队共享群或个人移动端早间必读）。
+- **容错重试**：开启「失败后间隔 5 分钟重试，最多 3 次」。
+- **路径避坑**：读取本机 `~/.workbuddy/data/` 时请使用 **桌面端定时任务** 并避免电脑合盖休眠（云端定时任务不访问本机隐藏目录）。
 
 ---
 
 ## 六、参考资源索引（按需加载）
 
-- `@references/onboarding_and_schema.md` — 首次初始化、增删改监控客户或修改我方产品配置时读取
+- `@references/onboarding_and_schema.md` — 首次初始化、Excel/CSV 批量导入、行业速配包或修改客户/产品配置时读取
 - `@references/customers.example.json` — 首次创建 `customers.json` 时的标准结构参考模板
 - `@references/search_playbook.md` — 步骤 2 执行多源检索前必读（布尔分桶检索式与国内信源策略）
 - `@references/state_and_profiles.md` — 步骤 3 去重与步骤 6 回写状态/客户画像时必读
-- `@assets/report_template.md` — 步骤 5 撰写结构化日报/周报前必读
+- `@assets/report_template.md` — 步骤 5 撰写结构化日报/周报/访前背调简报前必读
