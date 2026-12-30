@@ -12,20 +12,20 @@
 
 | 技能 / Skill | 版本 / Version | 协议 / License | 简介 / Summary | 文档与入口 / Docs & Entry |
 | :--- | :--- | :--- | :--- | :--- |
-| **`fairy-tale-picture-book`**<br>童话故事绘本（照片定制） | `v2.5.0` | Apache-2.0 | 将人物照片融入原创童话故事，全流程防漂移保障跨页一致，一键输出可翻页 HTML 电子绘本与可打印 PDF。<br>*Turn personal photos into consistent, printable fairy tale picture books (HTML & PDF).* | [中文文档](fairy-tale-picture-book/README.md) · [English](fairy-tale-picture-book/README.en.md) · [SKILL.md](fairy-tale-picture-book/SKILL.md) |
-| **`customer-intel-digest`**<br>B2B 客户情报摘要 | `v2.0.0` | MIT | 面向 B2B 销售/BD/售前团队的招投标、签约、竞品动态自动抓取摘要与商机映射，零脚本跨平台增量去重。<br>*Automated B2B tender, news & competitor tracking with sales lead mapping and scriptless dedupe.* | [双语文档](customer-intel-digest/README.md) · [SKILL.md](customer-intel-digest/customer-intel-digest/SKILL.md) · [样例报告](customer-intel-digest/examples/sample_report_2026-11-27.md) |
+| **`fairy-tale-picture-book`**<br>照片定制儿童绘本（免Key·有声可打印） | `v2.6.0` | Apache-2.0 | 免 API Key 将宝宝/全家福/宠物照片或文字变成主角不串脸的童话绘本，支持 6 面极速试读与连载复用，一键导出微信单文件有声翻页 HTML、3:4 晒图海报与打印 PDF。<br>*Turn photos or text into consistent storybooks with a 6-page trial, shareable audio HTML, 3:4 poster & printable PDF.* | [中文文档](fairy-tale-picture-book/README.md) · [English](fairy-tale-picture-book/README.en.md) · [SKILL.md](fairy-tale-picture-book/SKILL.md) |
+| **`customer-intel-digest`**<br>客户背调与招投标雷达（免Key） | `v2.1.0` | MIT | 免 API Key 零脚本面向 B2B 销售/BD/售前/采购，支持零配置 30 天单客访前背调（含破冰话术）、Excel 批量建库、招投标与竞品监控、工作日企微定时推送。<br>*Zero-Key, scriptless B2B pre-call briefing, tender & competitor radar with Excel import and WeCom scheduled digests.* | [双语文档](customer-intel-digest/README.md) · [SKILL.md](customer-intel-digest/customer-intel-digest/SKILL.md) · [样例报告](customer-intel-digest/examples/sample_report_2026-11-27.md) |
 
 ---
 
 ## 效果预览 / Highlights
 
-### 1. `fairy-tale-picture-book` — 童话故事绘本（照片定制）
+### 1. `fairy-tale-picture-book` — 照片定制儿童绘本（免Key·有声可打印）
 
 ![HTML 电子绘本排版效果](fairy-tale-picture-book/docs/images/demo_html_preview.jpg)
 
 更多跨页一致性展示见 [fairy-tale-picture-book/README.md](fairy-tale-picture-book/README.md) 与 [fairy-tale-picture-book/README.en.md](fairy-tale-picture-book/README.en.md)。
 
-### 2. `customer-intel-digest` — B2B 客户情报摘要
+### 2. `customer-intel-digest` — 客户背调与招投标雷达（免Key）
 
 ```text
 ⚠️ 重大变化提醒：示例智造股份昨日预中标华东电网 1.86 亿元计量设备采购，二期车间同步封顶！
@@ -49,16 +49,17 @@ workbuddy-skills/
 ├── .agents/                                   # Antigravity 项目级规则、环境与发布技能
 ├── AGENTS.md                                  # 项目级协作与校验规范
 ├── README.md                                  # 技能合集总览文档（本文件）
-├── fairy-tale-picture-book/                   # 独立子项目：童话故事绘本（Apache-2.0, v2.5.0）
+├── fairy-tale-picture-book/                   # 独立子项目：照片定制儿童绘本（Apache-2.0, v2.6.0）
 │   ├── SKILL.md
 │   ├── assets/picture_book_template.html
 │   ├── docs/images/
 │   ├── references/
 │   ├── scripts/
+│   ├── tools/package_and_verify.py
 │   ├── README.md
 │   ├── README.en.md
 │   └── LICENSE
-└── customer-intel-digest/                     # 独立子项目：B2B 客户情报摘要（MIT, v2.0.0）
+└── customer-intel-digest/                     # 独立子项目：客户背调与招投标雷达（MIT, v2.1.0）
     ├── customer-intel-digest/                 # 纯净 6 文件 WorkBuddy 市场上传包（零脚本）
     ├── examples/sample_report_2026-11-27.md
     ├── tools/package_and_verify.py
@@ -77,13 +78,13 @@ workbuddy-skills/
 git clone https://github.com/stevenzyk/workbuddy-skills.git
 ```
 
-### 安装 `fairy-tale-picture-book`
+### 校验并打包 `fairy-tale-picture-book`
 
 ```bash
-cp -r workbuddy-skills/fairy-tale-picture-book ~/.workbuddy/skills/fairy-tale-picture-book
+python3 workbuddy-skills/fairy-tale-picture-book/tools/package_and_verify.py
 ```
 
-如需运行内置 HTML/PDF 构建脚本，请先安装依赖：`pip install Pillow`。
+在 WorkBuddy 中上传生成的 `fairy-tale-picture-book/dist/fairy-tale-picture-book-v2.6.0.zip`（或直接复制 `fairy-tale-picture-book/` 至 `~/.workbuddy/skills/`）。有声 HTML 支持纯标准库直接生成；直出打印级 PDF 与 3:4 晒图海报需安装：`pip install Pillow`。
 
 ### 校验并打包 `customer-intel-digest`
 
@@ -91,7 +92,7 @@ cp -r workbuddy-skills/fairy-tale-picture-book ~/.workbuddy/skills/fairy-tale-pi
 python3 workbuddy-skills/customer-intel-digest/tools/package_and_verify.py
 ```
 
-在 WorkBuddy 中点击 **添加技能（Add Skill）→ 上传技能（Upload Skill）**，选择生成的 `customer-intel-digest/dist/customer-intel-digest-v2.0.0.zip`（或直接导入 `customer-intel-digest/customer-intel-digest/` 目录）。
+在 WorkBuddy 中点击 **添加技能（Add Skill）→ 上传技能（Upload Skill）**，选择生成的 `customer-intel-digest/dist/customer-intel-digest-v2.1.0.zip`（或直接导入 `customer-intel-digest/customer-intel-digest/` 目录）。
 
 ---
 
