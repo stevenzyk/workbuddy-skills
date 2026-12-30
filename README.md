@@ -12,7 +12,7 @@
 
 | 技能 / Skill | 版本 / Version | 协议 / License | 简介 / Summary | 文档与入口 / Docs & Entry |
 | :--- | :--- | :--- | :--- | :--- |
-| **`fairy-tale-picture-book`**<br>照片定制儿童绘本（免Key·有声可打印） | `v2.7.0` | Apache-2.0 | 免 API Key 将宝宝/全家福/宠物照片或文字变成主角不串脸的童话绘本，支持 6 面极速试读与连载复用，一键导出微信单文件有声翻页 HTML、3:4 晒图海报与打印 PDF。<br>*Turn photos or text into consistent storybooks with a 6-page trial, shareable audio HTML, 3:4 poster & printable PDF.* | [中文文档](fairy-tale-picture-book/README.md) · [English](fairy-tale-picture-book/README.en.md) · [SKILL.md](fairy-tale-picture-book/SKILL.md) |
+| **`fairy-tale-picture-book`**<br>照片定制儿童绘本（免Key·有声可打印） | `v2.7.1` | Apache-2.0 | 免 API Key 将宝宝/全家福/宠物照片或文字变成主角不串脸的童话绘本，支持 6 面极速试读与连载复用，一键导出微信单文件有声翻页 HTML、3:4 晒图海报与打印 PDF。<br>*Turn photos or text into consistent storybooks with a 6-page trial, shareable audio HTML, 3:4 poster & printable PDF.* | [中文文档](fairy-tale-picture-book/README.md) · [English](fairy-tale-picture-book/README.en.md) · [SKILL.md](fairy-tale-picture-book/SKILL.md) |
 | **`kids-drawing-alive`**<br>童画魔法师：让宝贝画作动起来 | `v1.1.0` | Apache-2.0 | 零付费 API Key 纯本地渲染，将儿童涂鸦变成带多角色骨骼动画、专属算法配乐、5 种童趣配音（含真双语路由）与同步字幕的高清 MP4 短视频、封面海报及晒娃文案。<br>*Bring kids' drawings to life locally with multi-actor animation, color-derived soundtrack, 5 voices (incl. bilingual), HD MP4, poster & social captions.* | [中文文档](kids-drawing-alive/README.md) · [English](kids-drawing-alive/README.en.md) · [SKILL.md](kids-drawing-alive/SKILL.md) |
 | **`customer-intel-digest`**<br>客户背调与招投标雷达（免Key） | `v2.2.0` | MIT | 免 API Key 零脚本面向 B2B 销售/BD/售前/采购，支持零配置 30 天单客访前背调（含破冰话术）、Excel 批量建库、招投标与竞品监控、工作日企微定时推送。<br>*Zero-Key, scriptless B2B pre-call briefing, tender & competitor radar with Excel import and WeCom scheduled digests.* | [双语文档](customer-intel-digest/README.md) · [SKILL.md](customer-intel-digest/customer-intel-digest/SKILL.md) · [样例报告](customer-intel-digest/examples/sample_report_2026-11-27.md) |
 
@@ -56,7 +56,7 @@ workbuddy-skills/
 ├── .agents/                                   # Antigravity 项目级规则、环境与发布技能
 ├── AGENTS.md                                  # 项目级协作与校验规范
 ├── README.md                                  # 技能合集总览文档（本文件）
-├── fairy-tale-picture-book/                   # 独立子项目：照片定制儿童绘本（Apache-2.0, v2.7.0）
+├── fairy-tale-picture-book/                   # 独立子项目：照片定制儿童绘本（Apache-2.0, v2.7.1）
 │   ├── SKILL.md
 │   ├── assets/picture_book_template.html
 │   ├── docs/images/
@@ -100,7 +100,7 @@ git clone https://github.com/stevenzyk/workbuddy-skills.git
 python3 workbuddy-skills/fairy-tale-picture-book/tools/package_and_verify.py
 ```
 
-在 WorkBuddy 中上传生成的 `fairy-tale-picture-book/dist/fairy-tale-picture-book-v2.7.0.zip`（或直接复制 `fairy-tale-picture-book/` 至 `~/.workbuddy/skills/`）。有声 HTML 支持纯标准库直接生成；直出打印级 PDF 与 3:4 晒图海报需安装：`pip install Pillow`。
+在 WorkBuddy 中上传生成的 `fairy-tale-picture-book/dist/fairy-tale-picture-book-v2.7.1.zip`（或直接复制 `fairy-tale-picture-book/` 至 `~/.workbuddy/skills/`）。有声 HTML 支持纯标准库直接生成；直出打印级 PDF 与 3:4 晒图海报需安装：`pip install Pillow`。
 
 ### 校验并打包 `kids-drawing-alive`
 

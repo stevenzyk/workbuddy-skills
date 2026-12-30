@@ -8,7 +8,7 @@
 
 ---
 
-## 核心特性（v2.7.0）
+## 核心特性（v2.7.1）
 
 - **零门槛开局：免照试玩 / 宠物主角 / 照片定制（单人 & 多人同框）**
   - 支持单人、全家福/多人同框，以及 **宠物/毛孩子主角**（`species: "pet"`）。
@@ -43,7 +43,7 @@
 
 ```text
 fairy-tale-picture-book/
-├── SKILL.md                           # 技能核心入口（WorkBuddy 规范，v2.7.0）：四步工作流与脚本调用
+├── SKILL.md                           # 技能核心入口（WorkBuddy 规范，v2.7.1）：四步工作流与脚本调用
 ├── assets/
 │   └── picture_book_template.html     # 支持单页/对开/滚动、触屏滑动、有声朗读哄睡连播与 CSS 去水印模板
 ├── docs/
@@ -118,7 +118,7 @@ fairy-tale-picture-book/
    ```bash
    python3 fairy-tale-picture-book/tools/package_and_verify.py
    ```
-   在 WorkBuddy 客户端点击 **添加技能（Add Skill）→ 上传技能（Upload Skill）**，选择生成的 `fairy-tale-picture-book/dist/fairy-tale-picture-book-v2.7.0.zip`。
+   在 WorkBuddy 客户端点击 **添加技能（Add Skill）→ 上传技能（Upload Skill）**，选择生成的 `fairy-tale-picture-book/dist/fairy-tale-picture-book-v2.7.1.zip`。
 2. **方式 B：直接复制到技能目录**
    ```bash
    git clone https://github.com/stevenzyk/workbuddy-skills.git
@@ -174,5 +174,5 @@ python scripts/build_pdf.py ./book ./book_12inch.pdf 305 229 150 --crop-watermar
 
 - **配套亲子技能**：如果你还想把宝贝的日常涂鸦/蜡笔画变成带专属原创配乐与配音的动态短视频，可搭配同作者的 **[kids-drawing-alive（童画魔法师：让宝贝画作动起来）](../kids-drawing-alive/README.md)** 一起使用。
 - **肖像与隐私**：用户上传的人物照片仅用于当前绘本创作流程，严禁擅自外传或挪作他用；连载角色档案仅保存于本地 `~/.workbuddy/data/fairy-tale-picture-book/characters/`。
-- **作者**：Steven的能量场（Skill 版本 `v2.7.0`）
+- **作者**：Steven的能量场（Skill 版本 `v2.7.1`）
 - **开源协议**：本项目基于 [Apache License 2.0](LICENSE) 开源。

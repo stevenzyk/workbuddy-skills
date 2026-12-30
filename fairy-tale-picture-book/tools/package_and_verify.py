@@ -66,7 +66,7 @@ def main() -> int:
     # 3. SKILL.md frontmatter check
     skill_md = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
     fm_match = re.match(r"^---\n(.*?)\n---\n", skill_md, re.DOTALL)
-    skill_version = "2.7.0"
+    skill_version = "2.7.1"
     if not fm_match:
         fail("SKILL.md missing valid YAML frontmatter delimited by ---")
     else:

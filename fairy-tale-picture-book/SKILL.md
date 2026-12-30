@@ -13,7 +13,7 @@ examples_en:
   - "Make a quick 6-page trial bedtime book about a brave 3-year-old boy—no photo yet, start from text"
   - "Turn this family photo into a 12-page watercolor family beach storybook with shareable audio HTML and PDF"
   - "Create a bedtime tooth-brushing picture book from this toddler photo in playful rhyming tone"
-version: 2.7.0
+version: 2.7.1
 author: "Steven的能量场"
 ---
 

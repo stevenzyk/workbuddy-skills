@@ -8,7 +8,7 @@ Turn an uploaded portrait or group photo into the protagonist(s) of an original 
 
 ---
 
-## Key Features (v2.7.0)
+## Key Features (v2.7.1)
 
 - **Zero-Friction Start: Text-Only Trial, Pet Protagonists & Photo Customization**
   - Supports single protagonists, multi-character families (1–4 characters), and **pet protagonists** (`species: "pet"`).
@@ -43,7 +43,7 @@ Examples below are generated from a real 20-page family storybook (*Starlight Re
 
 ```text
 fairy-tale-picture-book/
-├── SKILL.md                           # Core skill entry (WorkBuddy spec, v2.7.0): 4-step workflow & CLI triggers
+├── SKILL.md                           # Core skill entry (WorkBuddy spec, v2.7.1): 4-step workflow & CLI triggers
 ├── assets/
 │   └── picture_book_template.html     # Audio read-along, touch-swipe, CSS watermark crop & print HTML template
 ├── docs/
@@ -118,7 +118,7 @@ The skill follows a strict four-step closed loop balancing literary warmth and c
    ```bash
    python3 fairy-tale-picture-book/tools/package_and_verify.py
    ```
-   Upload `fairy-tale-picture-book/dist/fairy-tale-picture-book-v2.7.0.zip` via WorkBuddy **Add Skill → Upload Skill**.
+   Upload `fairy-tale-picture-book/dist/fairy-tale-picture-book-v2.7.1.zip` via WorkBuddy **Add Skill → Upload Skill**.
 2. **Option B: Copy into WorkBuddy skills directory**:
    ```bash
    git clone https://github.com/stevenzyk/workbuddy-skills.git
@@ -173,5 +173,5 @@ When iterating on or extending this skill, follow the **"Separate Rules from Sto
 
 - **Companion Family Skill**: Want to animate your child's everyday crayon or watercolor drawings into short MP4 videos with unique procedural music and narration? Pair this with **[kids-drawing-alive](../kids-drawing-alive/README.en.md)** by the same author.
 - **Privacy & Portraits**: User-uploaded personal photos must be used strictly for creating the requested picture book and never shared externally; saved character profiles stay strictly local under `~/.workbuddy/data/fairy-tale-picture-book/characters/`.
-- **Author**: Steven的能量场 (Skill `v2.7.0`)
+- **Author**: Steven的能量场 (Skill `v2.7.1`)
 - **License**: Licensed under the [Apache License 2.0](LICENSE).
