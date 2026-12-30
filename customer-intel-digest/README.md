@@ -5,7 +5,7 @@
 
 [← 返回技能合集 / Back to workbuddy-skills](../README.md) | [效果预览 / Output Showcase](#效果预览--output-showcase) | [中文文档](#中文文档) | [English Documentation](#english-documentation)
 
-- **当前版本 / Version**：`v2.1.0`
+- **当前版本 / Version**：`v2.2.0`
 - **作者 / Author**：Steven的能量场
 - **协议 / License**：MIT License
 
@@ -94,7 +94,7 @@
 
 **客户背调与招投标雷达（Customer Intel Digest）** 支持通过自然语言对话快速配置监控客户与我方产品画像，自动从公开网络、企业官网/公众号及可选内部知识库抓取客户招投标、签约融资、高管变动与竞品动作，经过日期强核验与语义增量去重后，产出结构化日报/周报。
 
-### 核心特性（v2.1.0）
+### 核心特性（v2.2.0）
 
 1. **免 API Key、零脚本全平台开箱即用**：纯 Markdown 工作流 + 结构化语义键（`dedupe_key` + `clean_url`）增量去重，无需配置企查查/标讯会员或本地 Python/Shell 环境，Windows/macOS 与每日定时自动化均可无额外权限弹窗稳定运行。
 2. **首单秒出活 + Excel 批量建库**：支持零配置「**单客 30 天访前背调**」（自动输出 3 句破冰话术与避雷点）；建库支持直接拖入 **Excel / CSV 客户名单**批量解析与 4 大行业关键词速配包，首次建库默认建议跑 30 天基线扫描告别 24h 全空落差。
@@ -135,7 +135,7 @@ customer-intel-digest/
    # 在 workbuddy-skills 仓库根目录执行（或在 customer-intel-digest/ 目录内执行 python3 tools/package_and_verify.py）
    python3 customer-intel-digest/tools/package_and_verify.py
    ```
-2. 在 WorkBuddy 中点击 **添加技能（Add Skill）→ 上传技能（Upload Skill）**，选择生成的 `customer-intel-digest/dist/customer-intel-digest-v2.1.0.zip`（或直接选择 `customer-intel-digest/customer-intel-digest/` 文件夹）。
+2. 在 WorkBuddy 中点击 **添加技能（Add Skill）→ 上传技能（Upload Skill）**，选择生成的 `customer-intel-digest/dist/customer-intel-digest-v2.2.0.zip`（或直接选择 `customer-intel-digest/customer-intel-digest/` 文件夹）。
 
 #### 方式二：常用对话指令示例
 
@@ -153,7 +153,7 @@ customer-intel-digest/
 
 - **Full Sample Report**: [examples/sample_report_2026-11-27.md](examples/sample_report_2026-11-27.md)
 
-### Key Features (v2.1.0)
+### Key Features (v2.2.0)
 
 1. **Zero API Key, Zero Dependency & Cross-Platform Reliability**: Runs purely via Markdown instructions and native file tools using canonical semantic dedupe keys (`dedupe_key` + `clean_url`). Requires no commercial bid-database API key or local Python/Shell runtime.
 2. **Instant First-Run Value & Batch Onboarding**: Supports a zero-config **30-day pre-call briefing mode** (with 3 tailored talking points & risk checks), Excel/CSV watchlist batch import, 4 B2B industry keyword presets, and a 30-day baseline scan recommendation to avoid empty day-1 digests.
@@ -190,7 +190,7 @@ customer-intel-digest/
 python3 customer-intel-digest/tools/package_and_verify.py
 ```
 
-Upload the generated `customer-intel-digest/dist/customer-intel-digest-v2.1.0.zip` (or import the `customer-intel-digest/customer-intel-digest/` folder directly) via WorkBuddy **Add Skill → Upload Skill**.
+Upload the generated `customer-intel-digest/dist/customer-intel-digest-v2.2.0.zip` (or import the `customer-intel-digest/customer-intel-digest/` folder directly) via WorkBuddy **Add Skill → Upload Skill**.
 
 #### 2. Example Prompts
 

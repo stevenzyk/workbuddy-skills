@@ -13,11 +13,11 @@ examples_en:
   - "Make a quick 6-page trial bedtime book about a brave 3-year-old boy—no photo yet, start from text"
   - "Turn this family photo into a 12-page watercolor family beach storybook with shareable audio HTML and PDF"
   - "Create a bedtime tooth-brushing picture book from this toddler photo in playful rhyming tone"
-version: 2.6.0
+version: 2.7.0
 author: "Steven的能量场"
 ---
 
-# 童话故事绘本（照片定制 · v2.6 免 Key 有声可打印）
+# 童话故事绘本（照片定制 · v2.7 免 Key 有声可打印）
 
 将用户上传的人物/宠物照片或文字描述融入富有绘本韵味的原创故事，通过**「快捷档位与照片体检（支持免照试玩/宠物主角/老角色连载）→ 人物造型与文学脚本合并确认（`compile_prompts.py` 编译锁死）→ 站姿基准图与样张确认 → 分批生图与 `build_book.py` 一键交付」**四步闭环，输出**可手机滑屏朗读的 HTML 电子绘本（含微信单文件分享版）**、**3:4 晒图海报**与**可打印装订的 PDF**。
 

@@ -1,6 +1,6 @@
 # 童话故事绘本创作参考、绘本文学指南与 `story_plan.json` 模板
 
-本文件提供绘本文学创作金标准、4 套高胜率故事骨架、`story_plan.json` 完整模板与规格对照表。
+本文件提供绘本文学创作金标准、6 套高胜率故事骨架、`story_plan.json` 完整模板与规格对照表。
 一致性细则见 `references/consistency_rules.md`，核验清单见 `references/qa_checklist.md`。
 
 ---
@@ -39,7 +39,7 @@
 
 ---
 
-## 二、极简剧场预算与 4 套高胜率故事骨架（Story Blueprints）
+## 二、极简剧场预算与 6 套高胜率故事骨架（Story Blueprints）
 
 除非用户明确要求复杂长篇，编剧时遵守**「极简剧场预算」**，并先定一句话的 **`story_thread`（全书串珠线索）**：
 - **造型（`looks`）套数**：默认 **1 套**，跨季节/变装故事 **≤ 3 套**（单页脱鞋赤脚/戴帽等微调直接用页级 `outfit_overrides_en`，无需新建 `Look`）。

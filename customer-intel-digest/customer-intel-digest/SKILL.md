@@ -1,6 +1,6 @@
 ---
 name: customer-intel-digest
-version: 2.1.0
+version: 2.2.0
 author: "Steven的能量场"
 display_name: "客户背调与招投标雷达（免Key）"
 display_name_en: "B2B Customer Intel & Tender Radar"
@@ -17,7 +17,7 @@ examples_en:
   - "We sell industrial MES—add BYD and Sungrow to my watchlist and run an initial 30-day opportunity scan"
 ---
 
-# 客户背调与招投标雷达（v2.1 · 免 API Key / 零脚本）
+# 客户背调与招投标雷达（v2.2 · 免 API Key / 零脚本）
 
 ## 一、核心定位与数据路径铁律
 

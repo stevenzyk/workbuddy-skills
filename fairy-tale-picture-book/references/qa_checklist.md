@@ -50,5 +50,5 @@
 
 ```bash
 python <SKILL_DIR>/scripts/build_book.py --book ./book/book.json --check-only
-python <SKILL_DIR>/scripts/build_book.py --book ./book/book.json --out-dir ./book --dpi 150 --crop-watermark
+python <SKILL_DIR>/scripts/build_book.py --book ./book/book.json --out-dir ./book --dpi 150 --crop-watermark --embed-images --export-poster
 ```

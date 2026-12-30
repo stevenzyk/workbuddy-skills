@@ -144,11 +144,18 @@ def validate_book(book_json_path: Path) -> Dict:
     return data
 
 
-def _replace_marker(content: str, start_marker: str, end_marker: str, replacement: str) -> str:
+def _replace_marker(
+    content: str,
+    start_marker: str,
+    end_marker: str,
+    replacement: str,
+    keep_markers: bool = True,
+) -> str:
     pattern = re.compile(re.escape(start_marker) + r".*?" + re.escape(end_marker), re.DOTALL)
     if not pattern.search(content):
         raise RuntimeError(f"模板缺少标记：{start_marker} ... {end_marker}")
-    return pattern.sub(lambda _: f"{start_marker}{replacement}{end_marker}", content, count=1)
+    out = f"{start_marker}{replacement}{end_marker}" if keep_markers else replacement
+    return pattern.sub(lambda _: out, content, count=1)
 
 
 def _format_multiline_html(text: str) -> str:
@@ -263,13 +270,20 @@ def build_html(
         "/*__PAGE_SIZE_CSS_END__*/",
         f"{w_mm:g}mm {h_mm:g}mm",
     )
-    rendered = _replace_marker(rendered, "/*__SIZE_CLASS__*/", "/*__SIZE_CLASS_END__*/", f"size-{size}")
+    rendered = _replace_marker(
+        rendered,
+        "/*__SIZE_CLASS__*/",
+        "/*__SIZE_CLASS_END__*/",
+        f"size-{size}",
+        keep_markers=False,
+    )
     if "/*__EXTRA_BODY_CLASS__*/" in rendered and "/*__EXTRA_BODY_CLASS_END__*/" in rendered:
         rendered = _replace_marker(
             rendered,
             "/*__EXTRA_BODY_CLASS__*/",
             "/*__EXTRA_BODY_CLASS_END__*/",
             extra_body_class.strip(),
+            keep_markers=False,
         )
     rendered = _replace_marker(
         rendered,
