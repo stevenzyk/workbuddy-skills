@@ -8,23 +8,20 @@
 
 ---
 
-## 核心特性
+## 核心特性（v2.6.0）
 
-- **照片定制主角（单人 & 多人同框）**
-  - 支持单人主角，也支持全家福、亲子、兄弟姐妹、朋友等 **2 人及以上多角色同框**故事。
-  - 将人物照片卡通化为与整本书画风统一的角色形象，同时保留可辨识的面部、发型与标志性特征。
+- **零门槛开局：免照试玩 / 宠物主角 / 照片定制（单人 & 多人同框）**
+  - 支持单人、全家福/多人同框，以及 **宠物/毛孩子主角**（`species: "pet"`）。
+  - 尚未传照片也能通过 **免照文字试玩** 先体验完整流程；照片隐私承诺本地处理不外传。
+- **6 面极速试读 & 角色连载省积分**
+  - 新增 **4 / 6 面极速试读版**（约 5–6 张图即出成品，降低首次积分门槛），支持 `4–72` 面共 23 档标准面数。
+  - 已确认角色卡与过审基准图可持久化保存至 `~/.workbuddy/data/fairy-tale-picture-book/characters/`，续集创作免传照、省基准图积分。
 - **全流程防漂移一致性体系**
-  - **故事圣经（Story Bible）前置驱动**：先固定人物设定、视觉锚点、场景清单（含昼夜光线）、道具持有时间线与状态连续性，再编写分页脚本。
-  - **多级基准图逐页复用**：支持单人基准图、多角色「全员基准图（全家福）」以及四类高漂移元素（核心道具/载体、动物/幻想生物配角、核心固定物体、贯穿性剧情道具）的独立基准图参考（`image-to-image`）。
-  - **「正面写全」白名单提示词原则**：多人同框逐个点名位置与动作、恒穿装备显式声明、阶段状态跨角色隔离，减少模型自由发挥导致的漏人、撞脸、穿帮或道具变形。
-  - **边生成边核验闭环**：每生成一批插画即核对人物/道具/动作/光照，排版前强校验图片数量、文件名映射与图文一一对应。
-- **多种规格与画风可选**
-  - **4 种插画风格**：温馨水彩风（默认）、明亮卡通风、写实插画风、唯美绘本风。
-  - **4 种印刷尺寸**：方款 8 寸（默认）、方款 10 寸、横款 12 寸、竖款 12 寸。
-  - **丰富页数档位**：支持 8–72 面共 21 种标准印刷面数（默认 12 面）。
-- **双格式成品交付**
-  - **HTML 电子绘本**：基于响应式网页模板，支持屏幕阅读与浏览器打印导出。
-  - **打印级 PDF**：通过纯 Python + Pillow 的 `scripts/build_pdf.py` 直接拼合页面图片，不依赖 headless 浏览器，输出稳定、体积轻巧。
+  - **故事圣经（Story Bible）前置驱动** + **多级基准图逐页复用** + **「正面写全」白名单提示词** + **6 题事实反问审图闭环**，避免漏人、撞脸、穿帮或道具变形。
+- **全格式交付与裂变闭环（HTML 有声微信版 + 晒图海报 + 打印 PDF）**
+  - **有声电子绘本 HTML**：内置手机左右滑屏翻页、纯前端 **Web Speech API 朗读 / 哄睡连播**（0 积分 0 依赖）；加 `--embed-images` 额外导出 **微信直发不裂图单文件版 HTML**。
+  - **3:4 晒图海报**：加 `--export-poster` 输出 `1080×1440` 小红书/朋友圈晒单拼图。
+  - **打印级 PDF（跨平台中文字体探测 + 无 Pillow 降级）**：`scripts/build_pdf.py` 增强 macOS/Linux/Windows 中文字体自动探测与缺失告警；未安装 `Pillow` 时 `build_book.py` 自动优雅降级产出有声 HTML（CSS 去水印 + 浏览器打印 PDF）。
 
 ---
 
@@ -46,21 +43,23 @@
 
 ```text
 fairy-tale-picture-book/
-├── SKILL.md                           # 技能核心入口（WorkBuddy 规范，v2.5.0）：四步工作流与脚本调用
+├── SKILL.md                           # 技能核心入口（WorkBuddy 规范，v2.6.0）：四步工作流与脚本调用
 ├── assets/
-│   └── picture_book_template.html     # 可单页翻页 / 双页对开 / 滚动阅读与打印的 HTML 电子绘本模板
+│   └── picture_book_template.html     # 支持单页/对开/滚动、触屏滑动、有声朗读哄睡连播与 CSS 去水印模板
 ├── docs/
 │   └── images/                        # README 效果展示图片
 │       ├── demo_html_preview.jpg
 │       └── demo_consistency.jpg
 ├── references/
-│   ├── story_prompts.md               # 绘本文学创作金标准、3 种可选文风、4 套故事骨架与 story_plan.json 规范
+│   ├── story_prompts.md               # 绘本文学创作金标准、3 种文风、6 套故事骨架与 story_plan.json 规范
 │   ├── consistency_rules.md           # 角色与 Look 解耦、空间装修锚定、室内外物理常识、防排排站与时间线细则
 │   └── qa_checklist.md                # 文学去说明书化自检与 6 题事实反问审图清单
 ├── scripts/
-│   ├── compile_prompts.py             # story_plan.json 校验器 + 零丢失 Prompt 编译器 + book.json 生成器
-│   ├── build_book.py                  # 一键校验 book.json 并生成可翻页 HTML + 图文 PDF
-│   └── build_pdf.py                   # 基于 Pillow 的打印级图文 PDF 合成脚本（内置中文避头点与防孤字排版）
+│   ├── compile_prompts.py             # story_plan.json 校验器 + 零丢失 Prompt 编译器（支持免照/宠物/复用）
+│   ├── build_book.py                  # 一键校验并生成有声 HTML、微信单文件版、3:4 海报与打印 PDF
+│   └── build_pdf.py                   # Pillow 打印级 PDF（跨平台中文字体探测 + 避头点）与海报合成
+├── tools/
+│   └── package_and_verify.py          # 纯标准库完整性校验与纯净市场 ZIP 打包脚本
 ├── LICENSE                            # Apache License 2.0 开源协议
 ├── README.md                          # 中文说明文档
 └── README.en.md                       # 英文说明文档
@@ -90,7 +89,7 @@ fairy-tale-picture-book/
 
 ### 3. 页数（面数）
 
-- **可选值**：`8 / 10 / 12 / 14 / 16 / 18 / 20 / 22 / 24 / 28 / 32 / 36 / 40 / 44 / 48 / 52 / 56 / 60 / 64 / 68 / 72` 面（默认 **12 面**）。
+- **可选值**：`4 / 6 / 8 / 10 / 12 / 14 / 16 / 18 / 20 / 22 / 24 / 28 / 32 / 36 / 40 / 44 / 48 / 52 / 56 / 60 / 64 / 68 / 72` 面（首次试玩推荐 **6 面**，正式默认 **12 面**）。
 - **页数计算**：总面数 = 封面（1 面）+ 正文（`总面数 - 2` 面）+ 封底（1 面）。
 - **文件命名**：封面为 `page_01_cover.png`，正文依次为 `page_02.png`、`page_03.png` ……（封底可使用纯色渐变模板或独立插画）。
 
@@ -100,15 +99,14 @@ fairy-tale-picture-book/
 
 本技能严格按照以下四步闭环执行（兼顾绘本文学灵气与跨模型确定性）：
 
-1. **照片体检与确认创作规格（含 3 种带适用年龄段的绘本文风推荐）**
-   - 评估照片清晰度、角度与人数（1–4 人同框最稳），确认 **插画风格、绘本尺寸、页数（面数）** 以及 **绘本文风**（童趣韵律风 2–5 岁 / 好奇寻宝风 5–10 岁 / 温暖收集风全年龄亲子与成年家庭）。
+1. **快捷档位选择与照片体检（支持免照试玩 / 宠物主角 / 老角色复用）**
+   - 优先给出 **6 面极速试读 / 12 面正式版 / 16 面珍藏印刷版** 快捷档位与预计生图张数；若用户未上传照片可直接走文字试玩模式；若检测到已有角色档案则提示直接复用省积分。
 2. **【检查点 1】合并确认档案、造型与文学脚本 → `compile_prompts.py` 确定性编译**
-   - 采用**「事件同源、繁简分流 + 严守室内外物理常识」**法则编写全书串珠线 `story_thread` 与去说明书化的绘本文案 `text_zh`，一次性请用户确认 **人物客观档案卡 + 造型服装方案（`Looks` + 页级 `outfit_overrides_en` 微调）+ 逐页文案**。
-   - 写入 `story_plan.json` 并运行 `scripts/compile_prompts.py`：自动合成客观年龄主语、校验同一 `location_group` 空间装修一致、拦截室内户外道具升空违和词、注入多人防排排站错落构图、强制校验道具位置与单向时间线 `(day, time_of_day)`、按封面/正文画框匹配画幅与底部 15% 地面留白，输出 `prompts_manifest.md` 与 `book.json`。
+   - 采用**「事件同源、繁简分流 + 严守室内外物理常识」**法则编写全书串珠线 `story_thread` 与绘本文案 `text_zh`，写入 `story_plan.json` 并运行 `scripts/compile_prompts.py`（支持 `no_photo_mode`、`species: "pet"` 与 `reuse_existing_ref`），输出 `prompts_manifest.md` 与 `book.json`。
 3. **【检查点 2】先验站姿基准图 + 样张 → 小批生图与 6 题事实审图**
-   - 按清单生成各套 `Look` 平地站姿全身基准图 + 要素基准图 + **封面与首张样张**请用户确认，随后每次 2–3 页小批生成并逐页执行 6 题事实审图。
-4. **自动化校验、双格式交付与单页精修**
-   - 运行 `scripts/build_book.py` 硬校验并一键输出可翻页 HTML 电子绘本与含中文避头点防孤字排版的打印级 PDF（支持 `--crop-watermark` 与 `--bleed`）；支持按页码单页重画并一键重打包。
+   - 复用历史基准图或新建 `Look` 站姿基准图 + 封面与首张样张供用户确认，随后按页数小批生成并逐页执行 6 题事实审图。
+4. **自动化校验、全格式交付与角色档案沉淀**
+   - 运行 `scripts/build_book.py` 一键输出有声 HTML、微信单文件分享版 HTML、3:4 晒图海报与打印级 PDF（缺 Pillow 自动降级为纯标准库 HTML 交付），并备份角色卡供第 2 集连载复用。
 
 ---
 
@@ -116,26 +114,30 @@ fairy-tale-picture-book/
 
 ### 作为 WorkBuddy Skill 使用
 
-1. **克隆本仓库并将 `fairy-tale-picture-book/` 复制到 WorkBuddy 技能目录**：
+1. **方式 A：校验打包成纯净市场 `.zip` 上传**
+   ```bash
+   python3 fairy-tale-picture-book/tools/package_and_verify.py
+   ```
+   在 WorkBuddy 客户端点击 **添加技能（Add Skill）→ 上传技能（Upload Skill）**，选择生成的 `fairy-tale-picture-book/dist/fairy-tale-picture-book-v2.6.0.zip`。
+2. **方式 B：直接复制到技能目录**
    ```bash
    git clone https://github.com/stevenzyk/workbuddy-skills.git
    cp -r workbuddy-skills/fairy-tale-picture-book ~/.workbuddy/skills/fairy-tale-picture-book
    ```
-   > 也可以将技能文件打包为 `.zip`（顶层目录为 `fairy-tale-picture-book/`），在 WorkBuddy 客户端或开放平台直接上传导入。
 
-2. **在对话中触发**：
-   上传一张清晰正面的人物照片，并说明需求，例如：
-   - 「把这张宝宝照片做成一本方款 8 寸、12 面的森林冒险童话绘本，温馨水彩风。」
-   - 「用这张全家福定制一本横款 12 寸、16 面的海边野餐绘本，温暖收集文风。」
+3. **在对话中触发**：
+   - 「先做一本6面极速试读版《不怕黑的小勇士》，我还没传照片，先帮我用文字设定一个3岁小男孩」
+   - 「用这张全家福做一本12面温馨水彩绘本《把大海装进口袋》，导出微信可翻页有声HTML和可打印PDF」
+   - 「把这张宝宝照片做成睡前习惯故事《乖乖刷牙大冒险》，适合2-5岁朗读，配童趣韵律文案」
 
 ### 单独运行编译、构建与 PDF 脚本
 
-**前置依赖**：
+**可选依赖（直出打印级 PDF 与 3:4 海报需要；未安装时仍可纯标准库生成有声 HTML）**：
 ```bash
 pip install Pillow
 ```
 
-**完整确定性流水线（`story_plan.json` → `prompts_manifest.md` + `book.json` → HTML + PDF）**：
+**完整确定性流水线（`story_plan.json` → `prompts_manifest.md` + `book.json` → 有声 HTML + 微信版 + 海报 + PDF）**：
 ```bash
 # 1. 校验结构化剧本，零丢失编译全套生图 Prompt 清单并自动生成 book.json
 python scripts/compile_prompts.py --plan ./book/story_plan.json
@@ -143,8 +145,8 @@ python scripts/compile_prompts.py --plan ./book/story_plan.json
 # 2. 生图完成后，仅校验面数与磁盘图片完整性
 python scripts/build_book.py --book ./book/book.json --check-only
 
-# 3. 一键生成可翻页 HTML 与打印级完整图文 PDF（可选 --crop-watermark 同步去右下角水印、--bleed 3 添加 3mm 印刷出血位）
-python scripts/build_book.py --book ./book/book.json --out-dir ./book --dpi 150 --crop-watermark --bleed 3
+# 3. 一键生成有声 HTML + 微信单文件版 + 3:4 晒图海报 + 打印级 PDF（实体送印可改 --dpi 300 --bleed 3）
+python scripts/build_book.py --book ./book/book.json --out-dir ./book --dpi 150 --crop-watermark --embed-images --export-poster
 ```
 
 **兼容模式：直接把纯插画目录合成为 PDF（自动排除 `ref_*` 参考图）**：
@@ -163,13 +165,13 @@ python scripts/build_pdf.py ./book ./book_12inch.pdf 305 229 150 --crop-watermar
 若需对本技能规则进行迭代优化，请遵循 `SKILL.md` 中规定的**「规则与故事分离」**与**「代码确定性兜底」**原则：
 
 - **`SKILL.md`**：只保留精炼的四步工作流、两次用户确认关口与脚本调用入口。
-- **`scripts/compile_prompts.py` & `scripts/build_book.py`**：将字符串拼装、赤脚去鞋、时间线检查、画幅匹配与排版校验收归 Python 脚本确定性执行。
+- **`scripts/compile_prompts.py` & `scripts/build_book.py`**：将字符串拼装、赤脚去鞋、时间线检查、画幅匹配、有声微信单文件打包与降级校验收归 Python 脚本确定性执行。
 - **`references/`**：维护绘本文学金标准、高胜率故事骨架、角色与 `Look` 解耦规则及事实反问核验清单。
 
 ---
 
 ## 隐私与协议
 
-- **肖像与隐私**：用户上传的人物照片仅用于当前绘本创作流程，严禁擅自外传或挪作他用。
-- **作者**：Steven的能量场（Skill 版本 `v2.5.0`）
+- **肖像与隐私**：用户上传的人物照片仅用于当前绘本创作流程，严禁擅自外传或挪作他用；连载角色档案仅保存于本地 `~/.workbuddy/data/fairy-tale-picture-book/characters/`。
+- **作者**：Steven的能量场（Skill 版本 `v2.6.0`）
 - **开源协议**：本项目基于 [Apache License 2.0](LICENSE) 开源。

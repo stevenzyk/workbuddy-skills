@@ -23,9 +23,11 @@ import glob
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 SIZE_PRESETS = {
     "square8": (203.0, 203.0),
@@ -36,27 +38,44 @@ SIZE_PRESETS = {
 
 EXCLUDE_PREFIXES = ("ref_", "reference_", "avatar", "source", "orig_", "photo_")
 
-# 跨平台常见中文字体路径（优先衬线标题体 / 无衬线正文字体）
+# 跨平台常见中文字体路径（优先衬线标题体 / 无衬线正文字体，含 macOS Supplemental 与 Linux 常见目录）
 SERIF_FONT_CANDIDATES = [
     "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc",
     "/usr/share/fonts/opentype/noto/NotoSerifCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSerifCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSerifCJK-Regular.ttc",
     "/usr/share/fonts/noto-cjk/NotoSerifCJK-Bold.ttc",
-    "/System/Library/Fonts/STHeiti Medium.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSerifCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/arphic/uming.ttc",
+    "/System/Library/Fonts/Supplemental/Songti.ttc",
     "/System/Library/Fonts/Songti.ttc",
+    "/System/Library/Fonts/Supplemental/STHeiti Medium.ttc",
+    "/System/Library/Fonts/STHeiti Medium.ttc",
+    "/System/Library/Fonts/Hiragino Sans GB.ttc",
     "C:/Windows/Fonts/STZHONGS.TTF",
     "C:/Windows/Fonts/simsun.ttc",
     "C:/Windows/Fonts/msyhbd.ttc",
+    "C:/Windows/Fonts/simkai.ttf",
 ]
 
 SANS_FONT_CANDIDATES = [
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
     "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
+    "/usr/share/fonts/truetype/droid/DroidSansFallbackFull.ttf",
     "/System/Library/Fonts/PingFang.ttc",
+    "/System/Library/Fonts/Hiragino Sans GB.ttc",
+    "/System/Library/Fonts/Supplemental/STHeiti Light.ttc",
     "/System/Library/Fonts/STHeiti Light.ttc",
     "C:/Windows/Fonts/msyh.ttc",
     "C:/Windows/Fonts/simhei.ttf",
+    "C:/Windows/Fonts/simsun.ttc",
 ]
+
+_FC_MATCH_CACHE: Dict[str, Optional[str]] = {}
+_WARNED_MISSING_CJK_FONT = False
 
 
 def _load_pil():
@@ -68,7 +87,34 @@ def _load_pil():
         sys.exit(1)
 
 
-def _find_font(candidates: List[str], size: int):
+def _find_fc_match_font(family_hint: str) -> Optional[str]:
+    """Linux 环境下尝试通过 fontconfig 的 fc-match 动态探测已安装中文字体。"""
+    if family_hint in _FC_MATCH_CACHE:
+        return _FC_MATCH_CACHE[family_hint]
+    fc_bin = shutil.which("fc-match")
+    found: Optional[str] = None
+    if fc_bin:
+        patterns = [f":lang=zh:{family_hint}", ":lang=zh"] if family_hint else [":lang=zh"]
+        for pat in patterns:
+            try:
+                res = subprocess.run(
+                    [fc_bin, "-f", "%{file}", pat],
+                    capture_output=True,
+                    text=True,
+                    timeout=3,
+                )
+                candidate = (res.stdout or "").strip()
+                if res.returncode == 0 and candidate and os.path.isfile(candidate):
+                    found = candidate
+                    break
+            except (OSError, subprocess.SubprocessError):
+                continue
+    _FC_MATCH_CACHE[family_hint] = found
+    return found
+
+
+def _find_font(candidates: List[str], size: int, family_hint: str = ""):
+    global _WARNED_MISSING_CJK_FONT
     _, _, ImageFont = _load_pil()
     for path in candidates:
         if os.path.isfile(path):
@@ -76,6 +122,19 @@ def _find_font(candidates: List[str], size: int):
                 return ImageFont.truetype(path, size=size)
             except OSError:
                 continue
+    fc_path = _find_fc_match_font(family_hint)
+    if fc_path:
+        try:
+            return ImageFont.truetype(fc_path, size=size)
+        except OSError:
+            pass
+    if not _WARNED_MISSING_CJK_FONT:
+        _WARNED_MISSING_CJK_FONT = True
+        print(
+            "⚠️  警告：未检测到系统中文字体，PDF 中的中文可能显示为方框！"
+            "建议安装 fonts-noto-cjk（或中文字体包），或直接使用 HTML 电子绘本右上角「打印 / 导出 PDF」。",
+            file=sys.stderr,
+        )
     return ImageFont.load_default()
 
 
@@ -214,8 +273,8 @@ def _render_cover_page(img_path: str, title: str, subtitle: str, px_w: int, px_h
 
     draw = ImageDraw.Draw(canvas)
     base_dim = min(px_w, px_h)
-    title_font = _find_font(SERIF_FONT_CANDIDATES, max(28, int(base_dim * 0.068)))
-    sub_font = _find_font(SANS_FONT_CANDIDATES, max(16, int(base_dim * 0.028)))
+    title_font = _find_font(SERIF_FONT_CANDIDATES, max(28, int(base_dim * 0.068)), family_hint="serif")
+    sub_font = _find_font(SANS_FONT_CANDIDATES, max(16, int(base_dim * 0.028)), family_hint="sans")
 
     y_cursor = int(px_h * 0.06)
     max_text_w = int(px_w * 0.86)
@@ -254,21 +313,32 @@ def _render_body_page(img_path: str, text: str, page_no: int, px_w: int, px_h: i
 
     draw = ImageDraw.Draw(canvas)
     base_dim = min(px_w, px_h)
-    body_font = _find_font(SANS_FONT_CANDIDATES, max(16, int(base_dim * 0.032)))
-    num_font = _find_font(SANS_FONT_CANDIDATES, max(12, int(base_dim * 0.020)))
+    num_font = _find_font(SANS_FONT_CANDIDATES, max(12, int(base_dim * 0.020)), family_hint="sans")
 
     max_text_w = int(px_w * 0.84)
-    lines = _wrap_text(draw, text.strip(), body_font, max_text_w)
-    line_heights = []
-    for line in lines:
-        bbox = draw.textbbox((0, 0), line or "字", font=body_font)
-        line_heights.append(bbox[3] - bbox[1])
-    line_gap = max(6, int(base_dim * 0.014))
-    total_text_h = sum(line_heights) + max(0, len(lines) - 1) * line_gap
-
-    # 文案在底部白区居中偏上，留出页码空间
     page_no_area = int(text_h * 0.24)
     avail_h = text_h - page_no_area
+
+    # 超长文案自动阶梯缩字号，避免正文撞到页码
+    body_font = None
+    lines: List[str] = []
+    line_heights: List[int] = []
+    line_gap = max(6, int(base_dim * 0.014))
+    total_text_h = 0
+    for scale in (1.0, 0.90, 0.82, 0.74, 0.66):
+        cand_size = max(13, int(base_dim * 0.032 * scale))
+        body_font = _find_font(SANS_FONT_CANDIDATES, cand_size, family_hint="sans")
+        lines = _wrap_text(draw, text.strip(), body_font, max_text_w)
+        line_heights = []
+        for line in lines:
+            bbox = draw.textbbox((0, 0), line or "字", font=body_font)
+            line_heights.append(bbox[3] - bbox[1])
+        line_gap = max(4, int(base_dim * 0.014 * scale))
+        total_text_h = sum(line_heights) + max(0, len(lines) - 1) * line_gap
+        if total_text_h <= avail_h - 8:
+            break
+
+    # 文案在底部白区居中偏上，留出页码空间
     y_cursor = art_h + max(10, (avail_h - total_text_h) // 2)
 
     for idx, line in enumerate(lines):
@@ -302,7 +372,7 @@ def _render_back_page(img_path: Optional[str], ending: str, px_w: int, px_h: int
 
     draw = ImageDraw.Draw(canvas)
     base_dim = min(px_w, px_h)
-    end_font = _find_font(SERIF_FONT_CANDIDATES, max(20, int(base_dim * 0.038)))
+    end_font = _find_font(SERIF_FONT_CANDIDATES, max(20, int(base_dim * 0.038)), family_hint="serif")
     max_text_w = int(px_w * 0.72)
     lines = _wrap_text(draw, ending.strip(), end_font, max_text_w)
 
@@ -340,6 +410,93 @@ def _render_back_page(img_path: Optional[str], ending: str, px_w: int, px_h: int
         y_cursor += heights[idx] + line_gap
 
     return canvas.convert("RGB")
+
+
+def export_poster_from_book(
+    book_json_path: str,
+    poster_path: str,
+    remove_watermark: bool = False,
+    show_credit: bool = True,
+):
+    """生成 1080×1440（3:4 小红书/朋友圈比例）绘本晒图海报 JPG。"""
+    Image, ImageDraw, _ = _load_pil()
+    book_file = Path(book_json_path).resolve()
+    if not book_file.is_file():
+        print(f"错误：找不到 book.json：{book_file}", file=sys.stderr)
+        sys.exit(1)
+
+    base_dir = book_file.parent
+    data = json.loads(book_file.read_text(encoding="utf-8"))
+    title = (data.get("title") or "我的童话绘本").strip()
+    subtitle = (data.get("subtitle") or "").strip()
+
+    W, H = 1080, 1440
+    canvas = Image.new("RGB", (W, H), (247, 241, 232))
+    draw = ImageDraw.Draw(canvas)
+
+    def load_img(rel_path: str):
+        im = Image.open(base_dir / rel_path).convert("RGB")
+        return crop_watermark(im) if remove_watermark else im
+
+    # 顶部标题区
+    title_font = _find_font(SERIF_FONT_CANDIDATES, 54, family_hint="serif")
+    sub_font = _find_font(SANS_FONT_CANDIDATES, 26, family_hint="sans")
+    footer_font = _find_font(SANS_FONT_CANDIDATES, 22, family_hint="sans")
+
+    y_cursor = 58
+    for line in _wrap_text(draw, f"《{title}》", title_font, W - 120)[:2]:
+        bbox = draw.textbbox((0, 0), line, font=title_font)
+        tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+        draw.text(((W - tw) // 2, y_cursor), line, font=title_font, fill=(78, 57, 42))
+        y_cursor += th + 12
+
+    if subtitle:
+        for line in _wrap_text(draw, subtitle, sub_font, W - 160)[:1]:
+            bbox = draw.textbbox((0, 0), line, font=sub_font)
+            tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+            draw.text(((W - tw) // 2, y_cursor + 4), line, font=sub_font, fill=(138, 118, 100))
+            y_cursor += th + 14
+
+    # 中部主封面展示卡
+    cover_y = max(185, y_cursor + 24)
+    cover_w = W - 120
+    cover_h = 740
+    cover_x = 60
+    cover_im = _fit_cover(load_img(data["cover"]["image"]), cover_w, cover_h, vertical_focus=0.58)
+    draw.rectangle([cover_x - 8, cover_y - 8, cover_x + cover_w + 8, cover_y + cover_h + 8], fill=(255, 255, 255))
+    canvas.paste(cover_im, (cover_x, cover_y))
+
+    # 底部精选内页缩略图条（最多 3 张等距抽样）
+    pages = data.get("pages") or []
+    sample_pages = []
+    if len(pages) <= 3:
+        sample_pages = pages
+    else:
+        idxs = [0, len(pages) // 2, len(pages) - 1]
+        sample_pages = [pages[i] for i in idxs]
+
+    if sample_pages:
+        strip_y = cover_y + cover_h + 44
+        gap = 24
+        count = len(sample_pages)
+        card_w = (W - 120 - gap * (count - 1)) // count
+        card_h = min(300, H - strip_y - (110 if show_credit else 60))
+        for i, p in enumerate(sample_pages):
+            px = 60 + i * (card_w + gap)
+            thumb = _fit_cover(load_img(p["image"]), card_w, card_h, vertical_focus=0.72)
+            draw.rectangle([px - 6, strip_y - 6, px + card_w + 6, strip_y + card_h + 6], fill=(255, 255, 255))
+            canvas.paste(thumb, (px, strip_y))
+
+    if show_credit:
+        credit = "用 WorkBuddy「照片定制儿童绘本」技能制作 · 可翻页有声HTML + 可打印PDF"
+        cb = draw.textbbox((0, 0), credit, font=footer_font)
+        cw = cb[2] - cb[0]
+        draw.text(((W - cw) // 2, H - 64), credit, font=footer_font, fill=(148, 129, 112))
+
+    out_path = Path(poster_path).resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(str(out_path), "JPEG", quality=90, optimize=True)
+    print(f"✅ 已生成 3:4 晒图海报 JPG（1080×1440）：{out_path}")
 
 
 def _resolve_dimensions(

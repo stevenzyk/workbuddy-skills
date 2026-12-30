@@ -114,6 +114,19 @@ def _apply_outfit_override(base_outfit: str, override: str) -> str:
     return f"{result}, {override}"
 
 
+def _build_nonhuman_subject_tag(char: Dict, collision_index: int = 0) -> str:
+    """为宠物或动物主角生成客观英文视觉主语标签（无需人类年龄/性别）。"""
+    species = (char.get("species") or "pet").strip().lower()
+    custom = (char.get("species_desc_en") or char.get("tag_prefix_en") or "").strip()
+    base = custom if custom else species
+    if base.lower().startswith(("the ", "a ", "an ")):
+        tag = f"the {base.split(' ', 1)[1]}"
+    else:
+        tag = f"the {base}"
+    ordinal = f" (#{collision_index})" if collision_index > 0 else ""
+    return f"{tag}{ordinal}"
+
+
 def _build_subject_tag(char: Dict, collision_index: int = 0) -> str:
     """由确认后的客观年龄与性别生成不含辈分偏置的英文视觉主语标签。"""
     custom = (char.get("tag_prefix_en") or "").strip()
@@ -190,7 +203,8 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
     if "children's book" in style_prefix.lower():
         warnings.append("风格前缀包含 \"children's book\"，若含成年角色建议改用 storybook illustration 以免身高缩水")
 
-    # 1. 解析角色清单
+    # 1. 解析角色清单（兼容人类主角与宠物/非人类主角）
+    no_photo_mode = bool(plan.get("no_photo_mode", False))
     chars_list = plan.get("characters") or []
     if not isinstance(chars_list, list) or not chars_list:
         errors.append("characters 必须为非空数组")
@@ -198,6 +212,8 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
 
     characters: Dict[str, Dict] = {}
     age_gender_counts: Dict[Tuple[int, str], int] = {}
+    nonhuman_counts: Dict[str, int] = {}
+    has_nonhuman = False
     for ch in chars_list:
         cid = (ch.get("id") or "").strip()
         if not cid:
@@ -206,22 +222,38 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
         if cid in characters:
             errors.append(f"角色 id 重复：{cid}")
             continue
-        if "age" not in ch or "gender" not in ch:
-            errors.append(f"角色 {cid} 必须包含用户确认后的 age（数字）与 gender（male/female）")
-            continue
-        key = (int(ch["age"]), ch["gender"].strip().lower())
-        age_gender_counts[key] = age_gender_counts.get(key, 0) + 1
+        species = (ch.get("species") or "human").strip().lower()
+        ch["_species"] = species
+        if species == "human":
+            if "age" not in ch or "gender" not in ch:
+                errors.append(f"人类角色 {cid} 必须包含用户确认后的 age（数字）与 gender（male/female）；若是宠物主角请设 species: \"pet\"")
+                continue
+            key = (int(ch["age"]), ch["gender"].strip().lower())
+            age_gender_counts[key] = age_gender_counts.get(key, 0) + 1
+        else:
+            has_nonhuman = True
+            nh_key = (ch.get("species_desc_en") or ch.get("tag_prefix_en") or species).strip().lower()
+            nonhuman_counts[nh_key] = nonhuman_counts.get(nh_key, 0) + 1
         characters[cid] = ch
 
     seen_ag: Dict[Tuple[int, str], int] = {}
+    seen_nh: Dict[str, int] = {}
     subject_tags: Dict[str, str] = {}
     for cid, ch in characters.items():
-        key = (int(ch["age"]), ch["gender"].strip().lower())
-        if age_gender_counts[key] > 1:
-            seen_ag[key] = seen_ag.get(key, 0) + 1
-            subject_tags[cid] = _build_subject_tag(ch, seen_ag[key])
+        if ch["_species"] == "human":
+            key = (int(ch["age"]), ch["gender"].strip().lower())
+            if age_gender_counts[key] > 1:
+                seen_ag[key] = seen_ag.get(key, 0) + 1
+                subject_tags[cid] = _build_subject_tag(ch, seen_ag[key])
+            else:
+                subject_tags[cid] = _build_subject_tag(ch, 0)
         else:
-            subject_tags[cid] = _build_subject_tag(ch, 0)
+            nh_key = (ch.get("species_desc_en") or ch.get("tag_prefix_en") or ch["_species"]).strip().lower()
+            if nonhuman_counts[nh_key] > 1:
+                seen_nh[nh_key] = seen_nh.get(nh_key, 0) + 1
+                subject_tags[cid] = _build_nonhuman_subject_tag(ch, seen_nh[nh_key])
+            else:
+                subject_tags[cid] = _build_nonhuman_subject_tag(ch, 0)
 
     # 2. 解析道具、动物配角、场景与造型
     props: Dict[str, Dict] = plan.get("props") or {}
@@ -305,7 +337,7 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
     for sid, sinfo in sidekicks.items():
         token_map[sid] = (sinfo.get("short_en") or sinfo.get("anchor_en") or sid).strip()
 
-    has_adult = any(int(c["age"]) >= 18 for c in characters.values())
+    has_adult = any(c["_species"] == "human" and int(c["age"]) >= 18 for c in characters.values())
 
     def check_bias_words(text: str, field_label: str, all_present_adults: bool):
         if not text:
@@ -328,11 +360,15 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
     for cid, ch in characters.items():
         app = _expand_placeholders((ch.get("appearance_en") or "").strip(), token_map)
         hgt = _expand_placeholders((ch.get("height_en") or "").strip(), token_map)
+        is_human = ch["_species"] == "human"
         if not app:
             errors.append(f"角色 {cid} 缺少 appearance_en（外貌特征）")
         if len(characters) >= 2 and not hgt:
-            errors.append(f"多角色故事中，角色 {cid} 必须填写 height_en（相对身高对齐标尺，防跨页身高缩水）")
-        is_adult = int(ch["age"]) >= 18
+            if is_human and not has_nonhuman:
+                errors.append(f"多角色故事中，角色 {cid} 必须填写 height_en（相对身高对齐标尺，防跨页身高缩水）")
+            else:
+                warnings.append(f"角色 {cid} 未填写 height_en（建议补充相对体型/身高参考以提升跨页比例稳定性）")
+        is_adult = is_human and int(ch["age"]) >= 18
         check_bias_words(app, f"角色 {cid}.appearance_en", is_adult)
         check_bias_words(hgt, f"角色 {cid}.height_en", is_adult)
 
@@ -358,30 +394,46 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
         outfits = linfo.get("outfits_en") or {}
         char_specs = []
         for cid in characters:
-            if cid not in outfits or not outfits[cid].strip():
-                errors.append(f"造型 '{lid}' 中缺少角色 {cid} 的服装描述 outfits_en.{cid}")
-                continue
-            outfit_str = _expand_placeholders(outfits[cid].strip(), token_map)
-            check_bias_words(outfit_str, f"looks.{lid}.outfits_en.{cid}", int(characters[cid]["age"]) >= 18)
+            outfit_val = (outfits.get(cid) or "").strip()
+            if not outfit_val:
+                if characters[cid]["_species"] == "human":
+                    errors.append(f"造型 '{lid}' 中缺少角色 {cid} 的服装描述 outfits_en.{cid}")
+                    continue
+                outfit_val = "natural coat/fur appearance with no clothing"
+            outfit_str = _expand_placeholders(outfit_val, token_map)
+            is_char_adult = characters[cid]["_species"] == "human" and int(characters[cid]["age"]) >= 18
+            check_bias_words(outfit_str, f"looks.{lid}.outfits_en.{cid}", is_char_adult)
             char_specs.append(f"{char_identity_full[cid]}, {outfit_str}")
 
         dist_str = (" " + "; ".join(distinctions_expanded) + ".") if distinctions_expanded else ""
+        subject_word = "character(s)" if has_nonhuman else "person(s)"
+        body_phrase = (
+            "full body from head to paws/feet clearly visible with generous blank floor margin at the bottom 15%"
+            if has_nonhuman
+            else "relaxed natural full-body standing pose (head to toe including shoes/feet fully visible with generous blank floor margin at the bottom 15% below the shoes, NOT sitting)"
+        )
         ref_prompt = (
-            f"{style_prefix}, character reference sheet showing {len(characters)} person(s) standing side by side "
-            f"on a flat level floor in a relaxed natural full-body standing pose (head to toe including shoes/feet "
-            f"fully visible with generous blank floor margin at the bottom 15% below the shoes, NOT sitting): "
+            f"{style_prefix}, character reference sheet showing {len(characters)} {subject_word} standing side by side "
+            f"on a flat level floor in a {body_phrase}: "
             f"{'; '.join(char_specs)}.{dist_str} "
             f"Keep recognizable facial features and exact relative height proportions, "
             f"clean plain warm cream background, no real photo background."
         )
+        if idx == 0:
+            ref_list = [] if no_photo_mode else ["<USER_UPLOADED_PHOTO(S)>"]
+            fidelity = None if no_photo_mode else "low"
+        else:
+            ref_list = [primary_look_ref]
+            fidelity = "low"
         ref_tasks.append(
             {
                 "id": lid,
                 "type": "character_look_sheet",
                 "label_zh": linfo.get("description_zh", lid),
                 "output_image": ref_img,
-                "reference_images": ["<USER_UPLOADED_PHOTO(S)>"] if idx == 0 else [primary_look_ref],
-                "input_fidelity": "low",
+                "reference_images": ref_list,
+                "input_fidelity": fidelity,
+                "reuse_existing": bool(linfo.get("reuse_existing_ref", False)),
                 "aspect_ratio": BODY_ASPECT_RATIOS.get(size, "4:3") if len(characters) >= 3 else "1:1",
                 "prompt": ref_prompt,
             }
@@ -483,7 +535,12 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
                 errors.append(f"{page_label} 引用了未定义的配角 ID：'{sid}'")
 
         all_adults_here = bool(present_chars) and all(
-            int(characters[c]["age"]) >= 18 for c in present_chars if c in characters
+            characters[c]["_species"] == "human" and int(characters[c]["age"]) >= 18
+            for c in present_chars
+            if c in characters
+        )
+        any_nonhuman_here = any(
+            characters[c]["_species"] != "human" for c in present_chars if c in characters
         )
 
         look_id = (spec.get("look_id") or "").strip()
@@ -512,7 +569,8 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
             for cid in present_chars:
                 if cid not in characters or look_id not in looks:
                     continue
-                base_outfit = _expand_placeholders(looks[look_id]["outfits_en"].get(cid, ""), token_map)
+                default_outfit = "" if characters[cid]["_species"] == "human" else "natural coat/fur appearance with no clothing"
+                base_outfit = _expand_placeholders(looks[look_id]["outfits_en"].get(cid, default_outfit), token_map)
                 override_str = _expand_placeholders((outfit_overrides.get(cid) or "").strip(), token_map)
                 check_bias_words(override_str, f"{page_label}.outfit_overrides_en.{cid}", all_adults_here)
                 final_outfit = _apply_outfit_override(base_outfit, override_str)
@@ -538,10 +596,15 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
             if len(present_chars) >= 2:
                 if distinctions_expanded:
                     char_segments.append("; ".join(distinctions_expanded))
-                char_segments.append(
-                    f"exactly {len(present_chars)} human characters in the scene, "
-                    f"each character has exactly two arms and two hands, no extra limbs"
-                )
+                if any_nonhuman_here:
+                    char_segments.append(
+                        f"exactly {len(present_chars)} characters in the scene, accurate anatomy, no extra limbs"
+                    )
+                else:
+                    char_segments.append(
+                        f"exactly {len(present_chars)} human characters in the scene, "
+                        f"each character has exactly two arms and two hands, no extra limbs"
+                    )
         else:
             char_segments.append("no human characters in this scene")
 
@@ -768,10 +831,17 @@ def compile_plan(plan_path: Path, out_dir: Path) -> Tuple[Dict, Dict]:
     ]
     for rt in ref_tasks:
         refs_str = ", ".join(f"`{r}`" for r in rt["reference_images"]) if rt["reference_images"] else "无（纯文生图）"
+        fid_str = f"（`input_fidelity: {rt['input_fidelity']}`）" if rt.get("input_fidelity") else ""
+        reuse_lines = (
+            ["- **连载复用**：♻️ 复用已保存基准图（跳过重新生成，节省积分）"]
+            if rt.get("reuse_existing")
+            else []
+        )
         md_lines.extend(
             [
                 f"### [{rt['type']}] `{rt['output_image']}` — {rt['label_zh']}",
-                f"- **必传参考图**：{refs_str}（`input_fidelity: low`）",
+                *reuse_lines,
+                f"- **必传参考图**：{refs_str}{fid_str}",
                 f"- **画幅**：`{rt['aspect_ratio']}`",
                 "- **Prompt**：",
                 f"  ```text\n  {rt['prompt']}\n  ```",

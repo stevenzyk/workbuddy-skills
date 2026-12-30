@@ -162,6 +162,17 @@
     padding: 24px 36px; border-radius: 14px;
     box-shadow: 0 6px 20px rgba(70, 45, 20, 0.08);
   }
+  .page.back .credit {
+    position: absolute; bottom: 16px; left: 0; right: 0;
+    text-align: center; font-size: 11px;
+    color: rgba(110, 79, 58, 0.52); letter-spacing: 1px;
+  }
+
+  /* 无 Pillow 环境 CSS 去水印兜底 */
+  body.css-crop-watermark .page .art img {
+    transform: scale(1.075);
+    transform-origin: left top;
+  }
 
   /* 翻页模式与对开模式控制 */
   body.mode-flip .page,
@@ -218,13 +229,15 @@
   @page { size: /*__PAGE_SIZE_CSS__*/203mm 203mm/*__PAGE_SIZE_CSS_END__*/; margin: 0; }
 </style>
 </head>
-<body class="mode-flip /*__SIZE_CLASS__*/size-square8/*__SIZE_CLASS_END__*/">
+<body class="mode-flip /*__SIZE_CLASS__*/size-square8/*__SIZE_CLASS_END__*/ /*__EXTRA_BODY_CLASS__*//*__EXTRA_BODY_CLASS_END__*/">
   <div class="toolbar">
     <span class="title">📖 <!--__BOOK_HEADER__-->我的童话绘本<!--__BOOK_HEADER_END__--></span>
     <div class="controls">
       <button id="btnFlip" class="active" onclick="setMode('flip')">单页翻页</button>
       <button id="btnSpread" onclick="setMode('spread')">双页对开</button>
       <button id="btnScroll" onclick="setMode('scroll')">全书滚动</button>
+      <button id="btnSpeak" onclick="toggleSpeak()">🔊 朗读本页</button>
+      <button id="btnAutoPlay" onclick="toggleAutoPlay()">🌙 哄睡连播</button>
       <span class="indicator" id="pageIndicator">1 / 3</span>
       <button onclick="window.print()">🖨️ 打印 / 导出 PDF</button>
     </div>
@@ -265,14 +278,23 @@
 
   <div class="nav-bar" id="navBar">
     <button id="btnPrev" onclick="prevPage()">← 上一页</button>
-    <span class="hint" id="navHint">支持键盘 ← / → 翻页</span>
+    <span class="hint" id="navHint">支持键盘 ← / → 或手机左右滑屏翻页</span>
     <button id="btnNext" onclick="nextPage()">下一页 →</button>
   </div>
 
   <script>
     const pages = Array.from(document.querySelectorAll('.book .page'));
+    const bookEl = document.getElementById('book');
+    const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
     let mode = 'flip';
     let currentIndex = 0;
+    let isSpeaking = false;
+    let autoPlay = false;
+
+    if (!speechSupported) {
+      document.getElementById('btnSpeak').style.display = 'none';
+      document.getElementById('btnAutoPlay').style.display = 'none';
+    }
 
     function getSpreadIndices(idx) {
       if (pages.length <= 1) return [0];
@@ -281,6 +303,112 @@
       const left = idx % 2 === 1 ? idx : idx - 1;
       const right = left + 1 < pages.length - 1 ? left + 1 : null;
       return right !== null ? [left, right] : [left];
+    }
+
+    function extractPageText(pageEl) {
+      if (!pageEl) return '';
+      if (pageEl.classList.contains('cover')) {
+        const h1 = pageEl.querySelector('h1')?.innerText || '';
+        const sub = pageEl.querySelector('.subtitle')?.innerText || '';
+        return [h1, sub].filter(Boolean).join('，');
+      }
+      if (pageEl.classList.contains('back')) {
+        return pageEl.querySelector('.ending')?.innerText || '';
+      }
+      const textDiv = pageEl.querySelector('.text');
+      if (!textDiv) return '';
+      const clone = textDiv.cloneNode(true);
+      clone.querySelectorAll('.page-no').forEach(el => el.remove());
+      return (clone.innerText || clone.textContent || '').trim();
+    }
+
+    function getVisibleText() {
+      if (mode === 'spread') {
+        const shown = getSpreadIndices(currentIndex);
+        return shown.map(i => extractPageText(pages[i])).filter(Boolean).join('。');
+      }
+      return extractPageText(pages[currentIndex]);
+    }
+
+    function updateAudioButtons() {
+      if (!speechSupported) return;
+      const btnSpeak = document.getElementById('btnSpeak');
+      const btnAuto = document.getElementById('btnAutoPlay');
+      btnSpeak.classList.toggle('active', isSpeaking && !autoPlay);
+      btnSpeak.textContent = (isSpeaking && !autoPlay) ? '⏹ 停止朗读' : '🔊 朗读本页';
+      btnAuto.classList.toggle('active', autoPlay);
+      btnAuto.textContent = autoPlay ? '⏹ 停止连播' : '🌙 哄睡连播';
+    }
+
+    function stopSpeech(resetAuto = false) {
+      if (speechSupported) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeaking = false;
+      if (resetAuto) autoPlay = false;
+      updateAudioButtons();
+    }
+
+    function speakCurrentPage() {
+      if (!speechSupported) return;
+      const text = getVisibleText();
+      if (!text) {
+        stopSpeech(true);
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.92;
+      const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+      const zhVoice = voices.find(v => /zh(-|_)CN/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+      if (zhVoice) utter.voice = zhVoice;
+
+      const spokenIndex = currentIndex;
+      isSpeaking = true;
+      updateAudioButtons();
+
+      utter.onend = () => {
+        if (!isSpeaking || spokenIndex !== currentIndex) return;
+        isSpeaking = false;
+        if (autoPlay && mode !== 'scroll') {
+          const last = pages.length - 1;
+          const shown = mode === 'spread' ? getSpreadIndices(currentIndex) : [currentIndex];
+          if (shown[shown.length - 1] < last) {
+            nextPage(true);
+            return;
+          }
+          autoPlay = false;
+        }
+        updateAudioButtons();
+      };
+      utter.onerror = () => {
+        isSpeaking = false;
+        autoPlay = false;
+        updateAudioButtons();
+      };
+      window.speechSynthesis.speak(utter);
+    }
+
+    function toggleSpeak() {
+      if (!speechSupported) return;
+      if (isSpeaking) {
+        stopSpeech(true);
+      } else {
+        autoPlay = false;
+        speakCurrentPage();
+      }
+    }
+
+    function toggleAutoPlay() {
+      if (!speechSupported) return;
+      if (autoPlay) {
+        stopSpeech(true);
+      } else {
+        if (mode === 'scroll') setMode('flip');
+        autoPlay = true;
+        speakCurrentPage();
+      }
     }
 
     function render() {
@@ -310,9 +438,11 @@
         btnPrev.disabled = shown[0] <= 0;
         btnNext.disabled = shown[shown.length - 1] >= total - 1;
       }
+      updateAudioButtons();
     }
 
     function setMode(nextMode) {
+      stopSpeech(true);
       mode = nextMode;
       document.body.classList.remove('mode-flip', 'mode-spread', 'mode-scroll');
       document.body.classList.add(`mode-${mode}`);
@@ -323,6 +453,7 @@
     }
 
     function prevPage() {
+      stopSpeech(true);
       if (mode === 'flip' && currentIndex > 0) {
         currentIndex -= 1;
       } else if (mode === 'spread') {
@@ -332,7 +463,8 @@
       render();
     }
 
-    function nextPage() {
+    function nextPage(fromAutoPlay = false) {
+      if (!fromAutoPlay) stopSpeech(true);
       const last = pages.length - 1;
       if (mode === 'flip' && currentIndex < last) {
         currentIndex += 1;
@@ -341,13 +473,34 @@
         currentIndex = Math.min(last, shown[shown.length - 1] + 1);
       }
       render();
+      if (fromAutoPlay && autoPlay) {
+        setTimeout(() => speakCurrentPage(), 350);
+      }
     }
 
     document.addEventListener('keydown', (e) => {
       if (mode === 'scroll') return;
       if (e.key === 'ArrowLeft') prevPage();
-      if (e.key === 'ArrowRight') nextPage();
+      if (e.key === 'ArrowRight') nextPage(false);
     });
+
+    // 移动端左右滑屏翻页
+    let touchStartX = 0;
+    let touchStartY = 0;
+    bookEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    bookEl.addEventListener('touchend', (e) => {
+      if (mode === 'scroll' || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        if (dx < 0) nextPage(false);
+        else prevPage();
+      }
+    }, { passive: true });
 
     render();
   </script>

@@ -16,8 +16,11 @@
   python scripts/build_book.py --book ./book/book.json [--out-dir ./book] [--dpi 150] [--bleed 0]
 """
 import argparse
+import base64
 import html
+import io
 import json
+import mimetypes
 import os
 import re
 import sys
@@ -29,11 +32,27 @@ SKILL_ROOT = SCRIPT_DIR.parent
 TEMPLATE_PATH = SKILL_ROOT / "assets" / "picture_book_template.html"
 
 sys.path.insert(0, str(SCRIPT_DIR))
-from build_pdf import SIZE_PRESETS, EXCLUDE_PREFIXES, build_pdf_from_book, crop_watermark  # noqa: E402
+from build_pdf import (  # noqa: E402
+    EXCLUDE_PREFIXES,
+    SIZE_PRESETS,
+    build_pdf_from_book,
+    crop_watermark,
+    export_poster_from_book,
+)
 
 VALID_PAGE_COUNTS = {
-    8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72
+    4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72
 }
+
+DEFAULT_CREDIT_TEXT = "由 WorkBuddy「照片定制儿童绘本」技能创作"
+
+
+def _has_pillow() -> bool:
+    try:
+        import PIL.Image  # noqa: F401
+        return True
+    except ImportError:
+        return False
 
 
 def validate_book(book_json_path: Path) -> Dict:
@@ -69,7 +88,7 @@ def validate_book(book_json_path: Path) -> Dict:
     actual_total = len(pages) + 2  # 封面 1 + 正文 N + 封底 1
     if total_pages is not None:
         if total_pages not in VALID_PAGE_COUNTS:
-            warnings.append(f"total_pages={total_pages} 不在常见印刷面数档位中（8~72 面）")
+            warnings.append(f"total_pages={total_pages} 不在常见印刷面数档位中（4~72 面）")
         if actual_total != total_pages:
             errors.append(
                 f"面数不匹配：承诺 total_pages={total_pages}，但实际为 封面(1) + 正文({len(pages)}) + 封底(1) = {actual_total} 面"
@@ -137,7 +156,34 @@ def _format_multiline_html(text: str) -> str:
     return escaped.replace("\r\n", "\n").replace("\n", "<br>")
 
 
-def build_html(data: Dict, book_dir: Path, out_html_path: Path):
+def _image_to_data_uri(img_path: Path, max_edge: int = 1280, jpeg_quality: int = 82) -> str:
+    """将本地图片转为 Base64 Data URI；有 Pillow 时适度压缩减小微信单文件 HTML 体积。"""
+    if _has_pillow():
+        from PIL import Image
+        with Image.open(img_path) as im:
+            rgb = im.convert("RGB")
+            if max(rgb.size) > max_edge:
+                rgb.thumbnail((max_edge, max_edge), Image.LANCZOS)
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=jpeg_quality, optimize=True)
+            b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+            return f"data:image/jpeg;base64,{b64}"
+
+    mime, _ = mimetypes.guess_type(str(img_path))
+    if not mime or not mime.startswith("image/"):
+        mime = "image/png"
+    b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
+def build_html(
+    data: Dict,
+    book_dir: Path,
+    out_html_path: Path,
+    embed_images: bool = False,
+    extra_body_class: str = "",
+    show_credit: bool = True,
+):
     if not TEMPLATE_PATH.is_file():
         print(f"❌ 找不到 HTML 模板：{TEMPLATE_PATH}", file=sys.stderr)
         sys.exit(1)
@@ -148,8 +194,10 @@ def build_html(data: Dict, book_dir: Path, out_html_path: Path):
     size = data.get("size", "square8")
     w_mm, h_mm = SIZE_PRESETS[size]
 
-    def rel_src(img_rel: str) -> str:
+    def img_src_for(img_rel: str) -> str:
         full = (book_dir / img_rel).resolve()
+        if embed_images:
+            return _image_to_data_uri(full)
         try:
             rel = os.path.relpath(full, out_html_path.parent.resolve())
         except ValueError:
@@ -159,7 +207,7 @@ def build_html(data: Dict, book_dir: Path, out_html_path: Path):
     blocks: List[str] = []
 
     # 封面
-    cover_img = rel_src(data["cover"]["image"])
+    cover_img = img_src_for(data["cover"]["image"])
     sub_html = f'\n          <div class="subtitle">{_format_multiline_html(subtitle)}</div>' if subtitle else ""
     blocks.append(
         f"""    <!-- 封面 -->
@@ -175,7 +223,7 @@ def build_html(data: Dict, book_dir: Path, out_html_path: Path):
 
     # 正文页
     for idx, page in enumerate(data["pages"], start=1):
-        img_src = rel_src(page["image"])
+        img_src = img_src_for(page["image"])
         text_html = _format_multiline_html(page.get("text", ""))
         blocks.append(
             f"""    <!-- 第 {idx} 页 -->
@@ -192,14 +240,15 @@ def build_html(data: Dict, book_dir: Path, out_html_path: Path):
     back = data.get("back") or {}
     back_img_rel = (back.get("image") or "").strip()
     ending = (back.get("ending") or "").strip()
-    back_img_tag = f'\n        <img src="{html.escape(rel_src(back_img_rel))}" alt="封底">' if back_img_rel else ""
+    back_img_tag = f'\n        <img src="{html.escape(img_src_for(back_img_rel))}" alt="封底">' if back_img_rel else ""
     ending_html = f'<div class="ending">{_format_multiline_html(ending)}</div>' if ending else ""
+    credit_html = f'\n          <div class="credit">{html.escape(DEFAULT_CREDIT_TEXT)}</div>' if show_credit else ""
     blocks.append(
         f"""    <!-- 封底 -->
     <div class="page back">
       <div class="art">{back_img_tag}
         <div class="back-overlay">
-          {ending_html}
+          {ending_html}{credit_html}
         </div>
       </div>
     </div>"""
@@ -215,6 +264,13 @@ def build_html(data: Dict, book_dir: Path, out_html_path: Path):
         f"{w_mm:g}mm {h_mm:g}mm",
     )
     rendered = _replace_marker(rendered, "/*__SIZE_CLASS__*/", "/*__SIZE_CLASS_END__*/", f"size-{size}")
+    if "/*__EXTRA_BODY_CLASS__*/" in rendered and "/*__EXTRA_BODY_CLASS_END__*/" in rendered:
+        rendered = _replace_marker(
+            rendered,
+            "/*__EXTRA_BODY_CLASS__*/",
+            "/*__EXTRA_BODY_CLASS_END__*/",
+            extra_body_class.strip(),
+        )
     rendered = _replace_marker(
         rendered,
         "<!--__BOOK_PAGES__-->",
@@ -224,7 +280,8 @@ def build_html(data: Dict, book_dir: Path, out_html_path: Path):
 
     out_html_path.parent.mkdir(parents=True, exist_ok=True)
     out_html_path.write_text(rendered, encoding="utf-8")
-    print(f"✅ 已生成可翻页 HTML 电子绘本：{out_html_path}")
+    tag = "微信单文件分享版 HTML（已内嵌图片）" if embed_images else "可翻页有声 HTML 电子绘本"
+    print(f"✅ 已生成{tag}：{out_html_path}")
 
 
 def _safe_filename(title: str) -> str:
@@ -260,13 +317,18 @@ def _prepare_clean_book(data: Dict, src_dir: Path, out_dir: Path) -> Dict:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="童话绘本一键校验与构建工具（HTML + 打印级 PDF）。")
+    parser = argparse.ArgumentParser(
+        description="童话绘本一键校验与构建工具（有声 HTML + 微信单文件版 + 晒图海报 + 打印级 PDF）。"
+    )
     parser.add_argument("--book", required=True, help="book.json 路径")
     parser.add_argument("--out-dir", help="输出目录（默认与 book.json 同目录）")
     parser.add_argument("--name", help="输出文件名前缀（默认使用绘本标题）")
-    parser.add_argument("--dpi", type=int, default=150, help="PDF 分辨率 DPI（默认 150）")
-    parser.add_argument("--bleed", type=float, default=0.0, help="PDF 四边出血位 mm（默认 0）")
-    parser.add_argument("--crop-watermark", action="store_true", help="等比裁去右下角平台水印（HTML 与 PDF 同步生效）")
+    parser.add_argument("--dpi", type=int, default=150, help="PDF 分辨率 DPI（电子阅读推荐 150，实体送印推荐 300）")
+    parser.add_argument("--bleed", type=float, default=0.0, help="PDF 四边出血位 mm（默认 0，实体印刷常用 3）")
+    parser.add_argument("--crop-watermark", action="store_true", help="等比裁去右下角平台水印（无 Pillow 时自动降级为 CSS 裁切）")
+    parser.add_argument("--embed-images", action="store_true", help="额外生成图片 Base64 内嵌的微信单文件分享版 HTML（发微信零裂图）")
+    parser.add_argument("--export-poster", action="store_true", help="额外生成 3:4 小红书/朋友圈晒图海报 JPG（需 Pillow）")
+    parser.add_argument("--no-credit", action="store_true", help="隐藏封底及晒图海报底部的轻巧创作署名")
     parser.add_argument("--check-only", action="store_true", help="仅校验 book.json 与图片，不生成文件")
     parser.add_argument("--skip-pdf", action="store_true", help="仅生成 HTML，跳过 PDF 合成")
 
@@ -280,25 +342,68 @@ def main():
     out_dir = Path(args.out_dir).resolve() if args.out_dir else book_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
     stem = _safe_filename(args.name or data["title"])
+    show_credit = not args.no_credit
+    has_pil = _has_pillow()
 
     html_data = data
     html_base_dir = book_path.parent
+    extra_body_class = ""
     if args.crop_watermark:
-        html_data = _prepare_clean_book(data, book_path.parent, out_dir)
-        html_base_dir = out_dir
+        if has_pil:
+            html_data = _prepare_clean_book(data, book_path.parent, out_dir)
+            html_base_dir = out_dir
+        else:
+            extra_body_class = "css-crop-watermark"
+            print("ℹ️  提示：未检测到 Pillow，已自动启用纯标准库 CSS 去水印模式生成有声 HTML（零报错降级）。")
 
     html_path = out_dir / f"{stem}.html"
-    build_html(html_data, html_base_dir, html_path)
+    build_html(
+        html_data,
+        html_base_dir,
+        html_path,
+        embed_images=False,
+        extra_body_class=extra_body_class,
+        show_credit=show_credit,
+    )
+
+    if args.embed_images:
+        share_html_path = out_dir / f"{stem}_微信分享版.html"
+        build_html(
+            html_data,
+            html_base_dir,
+            share_html_path,
+            embed_images=True,
+            extra_body_class=extra_body_class,
+            show_credit=show_credit,
+        )
+
+    if args.export_poster:
+        if has_pil:
+            poster_path = out_dir / f"{stem}_晒图海报.jpg"
+            export_poster_from_book(
+                book_json_path=str(book_path),
+                poster_path=str(poster_path),
+                remove_watermark=args.crop_watermark,
+                show_credit=show_credit,
+            )
+        else:
+            print("ℹ️  提示：未安装 Pillow，已跳过 3:4 晒图海报生成（如需启用请运行：pip install Pillow）。")
 
     if not args.skip_pdf:
-        pdf_path = out_dir / f"{stem}.pdf"
-        build_pdf_from_book(
-            book_json_path=str(book_path),
-            pdf_path=str(pdf_path),
-            dpi=args.dpi,
-            bleed_mm=args.bleed,
-            remove_watermark=args.crop_watermark,
-        )
+        if has_pil:
+            pdf_path = out_dir / f"{stem}.pdf"
+            build_pdf_from_book(
+                book_json_path=str(book_path),
+                pdf_path=str(pdf_path),
+                dpi=args.dpi,
+                bleed_mm=args.bleed,
+                remove_watermark=args.crop_watermark,
+            )
+        else:
+            print(
+                "ℹ️  提示：当前环境未安装 Pillow，已跳过直出 PDF。"
+                "您可直接打开上方 HTML 右上角点击「打印 / 导出 PDF」，或运行 `pip install Pillow` 后重跑以生成打印级 PDF。"
+            )
 
 
 if __name__ == "__main__":

@@ -8,23 +8,20 @@ Turn an uploaded portrait or group photo into the protagonist(s) of an original 
 
 ---
 
-## Key Features
+## Key Features (v2.6.0)
 
-- **Photo-Personalized Protagonist(s) (Single & Multi-Character)**
-  - Supports single-protagonist stories as well as multi-character scenes featuring **2 or more human characters** (families, parent-child, siblings, friends).
-  - Cartoonizes uploaded photos into a unified illustration style while preserving recognizable facial features, hairstyles, and signature details.
+- **Zero-Friction Start: Text-Only Trial, Pet Protagonists & Photo Customization**
+  - Supports single protagonists, multi-character families (1–4 characters), and **pet protagonists** (`species: "pet"`).
+  - Start in **no-photo text-only trial mode** if no photo is ready; explicit local-only privacy promise for uploaded photos.
+- **Low-Credit 6-Page Trial & Series Character Persistence**
+  - Adds **4- and 6-page trial sizes** (~5–6 images total) across 23 supported page counts (`4–72` pages).
+  - Saves approved character cards and `ref_look_*.png` sheets under `~/.workbuddy/data/fairy-tale-picture-book/characters/` so sequels skip photo upload and reference regeneration.
 - **End-to-End Cross-Page Consistency System**
-  - **Story Bible First**: Locks character appearances, visual anchors, scene lists (with baked-in time-of-day and lighting), prop-holding timelines, and state continuity before scripting any page.
-  - **Multi-Tier Reference Image Reuse**: Reuses single-character reference sheets, synthesized all-character group reference sheets, and dedicated reference sheets for 4 high-drift element types (core props/vehicles, animal/fantasy sidekicks, fixed centerpiece objects, and recurring plot props) via `image-to-image`.
-  - **Positive Whitelist Prompting**: Names every character with individual positions and actions in group scenes, explicitly declares always-worn gear, and isolates progressive states across similar characters to avoid missing characters, look-alike faces, or prop drift.
-  - **Generate-and-Verify Loop**: Inspects illustrations immediately during generation for character, prop, action, and lighting consistency, and validates file existence, page count, and page-to-image mapping before layout.
-- **Flexible Formats & Illustration Styles**
-  - **4 Illustration Styles**: Soft Watercolor (default), Bright Cartoon, Realistic Illustration, and Beautiful Storybook.
-  - **4 Print Sizes**: Square 8" (default), Square 10", Landscape 12", and Portrait 12".
-  - **21 Standard Page Counts**: Supports 8–72 pages/sides (default 12 pages).
-- **Dual Deliverable Formats**
-  - **HTML E-Book**: Responsive browser-ready storybook template with built-in print/PDF export support.
-  - **Print-Ready PDF**: Assembled directly from page images using pure Python + Pillow (`scripts/build_pdf.py`) — no headless browser required, reliable across platforms, and compact in file size.
+  - Story Bible first, multi-tier reference reuse, positive whitelist prompting, indoor/outdoor physics validation, monotonic timeline checks, and 6-question fact-answer QA.
+- **Shareable Audio HTML, 3:4 Social Poster & Print-Ready PDF**
+  - **Audio HTML E-Book**: Mobile touch-swipe navigation plus pure-JS **Web Speech API read-along / bedtime autoplay** (zero credits, zero dependencies). Add `--embed-images` to output a single-file Base64 HTML safe for WeChat sharing.
+  - **3:4 Social Poster**: Add `--export-poster` to render a `1080×1440` Xiaohongshu / Moments showcase card.
+  - **Print-Ready PDF with CJK Font Probing & No-Pillow Fallback**: `scripts/build_pdf.py` adds macOS Supplemental, Hiragino, and Linux `fc-match :lang=zh` fallback with explicit missing-font warnings; without `Pillow`, `build_book.py` gracefully outputs the audio HTML (with CSS watermark crop).
 
 ---
 
@@ -46,21 +43,23 @@ Examples below are generated from a real 20-page family storybook (*Starlight Re
 
 ```text
 fairy-tale-picture-book/
-├── SKILL.md                           # Core skill entry (WorkBuddy spec, v2.5.0): 4-step workflow & CLI triggers
+├── SKILL.md                           # Core skill entry (WorkBuddy spec, v2.6.0): 4-step workflow & CLI triggers
 ├── assets/
-│   └── picture_book_template.html     # Interactive HTML e-book template (single-page flip, double spread, scroll & print)
+│   └── picture_book_template.html     # Audio read-along, touch-swipe, CSS watermark crop & print HTML template
 ├── docs/
 │   └── images/                        # Showcase images for README
 │       ├── demo_html_preview.jpg
 │       └── demo_consistency.jpg
 ├── references/
-│   ├── story_prompts.md               # Literary gold standards, 3 tone choices, 4 Story Blueprints & story_plan.json schema
-│   ├── consistency_rules.md           # Identity + Look decoupling, location anchors, indoor/outdoor physics & anti-lineup rules
+│   ├── story_prompts.md               # Literary standards, 3 tones, 6 Story Blueprints & story_plan.json schema
+│   ├── consistency_rules.md           # Identity + Look decoupling, location anchors, physics & anti-lineup rules
 │   └── qa_checklist.md                # Literary anti-alt-text check & 6-question fact-answer QA checklist
 ├── scripts/
-│   ├── compile_prompts.py             # story_plan.json validator + zero-loss prompt compiler + book.json generator
-│   ├── build_book.py                  # One-command book.json validator + HTML & printable PDF builder
-│   └── build_pdf.py                   # Pillow-based printable PDF builder with CJK kinsoku & anti-orphan line wrapping
+│   ├── compile_prompts.py             # story_plan.json validator + zero-loss compiler (no-photo/pet/reuse support)
+│   ├── build_book.py                  # Validator + audio HTML, single-file share HTML, poster & PDF builder
+│   └── build_pdf.py                   # Pillow printable PDF (cross-platform CJK probing + kinsoku) & poster export
+├── tools/
+│   └── package_and_verify.py          # Stdlib integrity validator & clean marketplace ZIP packager
 ├── LICENSE                            # Apache License 2.0
 ├── README.md                          # Chinese README
 └── README.en.md                       # English README
@@ -90,7 +89,7 @@ fairy-tale-picture-book/
 
 ### 3. Page Counts (Sides)
 
-- **Supported values**: `8 / 10 / 12 / 14 / 16 / 18 / 20 / 22 / 24 / 28 / 32 / 36 / 40 / 44 / 48 / 52 / 56 / 60 / 64 / 68 / 72` pages (default **12**).
+- **Supported values**: `4 / 6 / 8 / 10 / 12 / 14 / 16 / 18 / 20 / 22 / 24 / 28 / 32 / 36 / 40 / 44 / 48 / 52 / 56 / 60 / 64 / 68 / 72` pages (**6** recommended for first trial, **12** default for full book).
 - **Page breakdown**: Total pages = Front Cover (`1`) + Story Body (`Total - 2`) + Back Cover (`1`).
 - **File naming**: `page_01_cover.png` for the front cover, followed by `page_02.png`, `page_03.png`, ... for body pages (the back cover can use the warm gradient template or a dedicated image).
 
@@ -100,15 +99,14 @@ fairy-tale-picture-book/
 
 The skill follows a strict four-step closed loop balancing literary warmth and cross-model determinism:
 
-1. **Photo Pre-Check & Creative Specifications (with Age-Guided Literary Tone Options)**
-   - Evaluate uploaded photos for clarity, angle, and headcount (1–4 characters work best) and confirm **illustration style, book size, page count**, and **literary tone** (*Playful Rhythm* ages 2–5 / *Curious Treasure-Hunt* ages 5–10 / *Warm Poetic Keepsake* all-ages & adult families).
+1. **Quick Presets & Photo Pre-Check (No-Photo Trial, Pets & Character Reuse)**
+   - Offers **6-page trial / 12-page full / 16-page keepsake print** presets with transparent image-count estimates; accepts text-only starts without photos and checks `~/.workbuddy/data/fairy-tale-picture-book/characters/` for reusable series characters.
 2. **[Checkpoint 1] Combined Profile, Look & Literary Script Confirmation → `compile_prompts.py`**
-   - Craft a unifying `story_thread` and evocative, non-alt-text `text_zh` captions anchored to each page's single `event_core` with strict indoor/outdoor physical common sense, then confirm **objective character profiles + outfit `Looks` (plus per-page `outfit_overrides_en`) + captions** in a single user checkpoint.
-   - Write `story_plan.json` and run `scripts/compile_prompts.py` to synthesize bias-free adult tags, verify `location_group` architectural continuity, block indoor airborne prop violations, inject anti-lineup staging, enforce `prop_states_en` placement and monotonic `(day, time_of_day)` timelines, match cover vs. body aspect ratios with 15% bottom floor margin, and output `prompts_manifest.md` + `book.json`.
+   - Writes `story_plan.json` (with optional `no_photo_mode`, `species: "pet"`, and `reuse_existing_ref`) and runs `scripts/compile_prompts.py` to output `prompts_manifest.md` + `book.json`.
 3. **[Checkpoint 2] Approve Standing Look Sheets + Sample Pages → Batch Generation**
-   - Generate full-body standing `Look` reference sheets + element sheets + **cover & Page 1 samples** for user sign-off, then generate remaining pages in batches of 2–3 with 6-question fact-answer QA.
-4. **Automated Validation, Dual Export & Single-Page Revisions**
-   - Run `scripts/build_book.py` to validate and export both the interactive HTML e-book and CJK-kinsoku printable PDF (with optional `--crop-watermark` & `--bleed`). Supports targeted single-page redraws and one-command repackaging.
+   - Reuses saved references or generates new Look sheets + cover & Page 1 samples for user sign-off, then generates remaining pages with 6-question fact-answer QA.
+4. **Automated Validation, Full-Format Export & Character Archiving**
+   - Runs `scripts/build_book.py` to validate and export the audio HTML e-book, single-file WeChat HTML, 3:4 social poster, and printable PDF (gracefully falling back to stdlib HTML if Pillow is missing), then archives character sheets for sequels.
 
 ---
 
@@ -116,26 +114,29 @@ The skill follows a strict four-step closed loop balancing literary warmth and c
 
 ### Use as a WorkBuddy Skill
 
-1. **Clone this repository and copy `fairy-tale-picture-book/` into your WorkBuddy skills directory**:
+1. **Option A: Build clean marketplace `.zip` and upload**:
+   ```bash
+   python3 fairy-tale-picture-book/tools/package_and_verify.py
+   ```
+   Upload `fairy-tale-picture-book/dist/fairy-tale-picture-book-v2.6.0.zip` via WorkBuddy **Add Skill → Upload Skill**.
+2. **Option B: Copy into WorkBuddy skills directory**:
    ```bash
    git clone https://github.com/stevenzyk/workbuddy-skills.git
    cp -r workbuddy-skills/fairy-tale-picture-book ~/.workbuddy/skills/fairy-tale-picture-book
    ```
-   > Alternatively, package the skill files as a `.zip` archive (with top-level folder `fairy-tale-picture-book/`) and upload it via WorkBuddy desktop or the WorkBuddy Open Platform.
-
-2. **Trigger in conversation**:
-   Upload a clear, well-lit front-facing portrait or family photo and describe your book request, for example:
-   - *"Turn this photo of my child into an 8-inch square, 12-page forest adventure fairy tale picture book in soft watercolor style."*
-   - *"Create a printable 16-page landscape 12-inch family beach storybook with warm poetic captions."*
+3. **Trigger in conversation**:
+   - *"Make a quick 6-page trial bedtime book about a brave 3-year-old boy—no photo yet, start from text"*
+   - *"Turn this family photo into a 12-page watercolor family beach storybook with shareable audio HTML and PDF"*
+   - *"Create a bedtime tooth-brushing picture book from this toddler photo in playful rhyming tone"*
 
 ### Run the Compiler, Builder & PDF Scripts Standalone
 
-**Prerequisite**:
+**Optional Prerequisite** (required for direct PDF & 3:4 poster output; audio HTML works with stdlib only):
 ```bash
 pip install Pillow
 ```
 
-**Full Deterministic Pipeline (`story_plan.json` → `prompts_manifest.md` + `book.json` → HTML + PDF)**:
+**Full Deterministic Pipeline (`story_plan.json` → `prompts_manifest.md` + `book.json` → HTML + Share HTML + Poster + PDF)**:
 ```bash
 # 1. Validate story_plan.json, compile zero-loss ImageGen prompts, and auto-generate book.json
 python scripts/compile_prompts.py --plan ./book/story_plan.json
@@ -143,8 +144,8 @@ python scripts/compile_prompts.py --plan ./book/story_plan.json
 # 2. Validate page count & disk images after image generation
 python scripts/build_book.py --book ./book/book.json --check-only
 
-# 3. Generate interactive HTML e-book + full-text printable PDF (optional --crop-watermark & --bleed 3)
-python scripts/build_book.py --book ./book/book.json --out-dir ./book --dpi 150 --crop-watermark --bleed 3
+# 3. Generate audio HTML + WeChat single-file HTML + 3:4 poster + printable PDF (use --dpi 300 --bleed 3 for printing)
+python scripts/build_book.py --book ./book/book.json --out-dir ./book --dpi 150 --crop-watermark --embed-images --export-poster
 ```
 
 **Legacy Mode: Stitch an image directory directly into a PDF (automatically excludes `ref_*` sheets)**:
@@ -163,13 +164,13 @@ python scripts/build_pdf.py ./book ./book_12inch.pdf 305 229 150 --crop-watermar
 When iterating on or extending this skill, follow the **"Separate Rules from Story Content"** and **Deterministic Code Guardrails** principles:
 
 - **`SKILL.md`**: Keep lean with the 4-step workflow, 2 user checkpoints, and CLI commands.
-- **`scripts/compile_prompts.py` & `scripts/build_book.py`**: Handle prompt assembly, barefoot shoe stripping, monotonic timeline checks, aspect-ratio matching, and layout validation deterministically in Python.
+- **`scripts/compile_prompts.py` & `scripts/build_book.py`**: Handle prompt assembly, barefoot shoe stripping, monotonic timeline checks, aspect-ratio matching, embedded audio HTML export, and graceful no-Pillow fallback deterministically in Python.
 - **`references/`**: Maintain literary gold standards, story blueprints, Identity + `Look` rules, and fact-answer QA checklists.
 
 ---
 
 ## Privacy & License
 
-- **Privacy & Portraits**: User-uploaded personal photos must be used strictly for creating the requested picture book and never shared externally.
-- **Author**: Steven的能量场 (Skill `v2.5.0`)
+- **Privacy & Portraits**: User-uploaded personal photos must be used strictly for creating the requested picture book and never shared externally; saved character profiles stay strictly local under `~/.workbuddy/data/fairy-tale-picture-book/characters/`.
+- **Author**: Steven的能量场 (Skill `v2.6.0`)
 - **License**: Licensed under the [Apache License 2.0](LICENSE).
