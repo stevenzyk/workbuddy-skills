@@ -172,6 +172,7 @@ python scripts/build_pdf.py ./book ./book_12inch.pdf 305 229 150 --crop-watermar
 
 ## 隐私与协议
 
+- **配套亲子技能**：如果你还想把宝贝的日常涂鸦/蜡笔画变成带专属原创配乐与配音的动态短视频，可搭配同作者的 **[kids-drawing-alive（童画魔法师：让宝贝画作动起来）](../kids-drawing-alive/README.md)** 一起使用。
 - **肖像与隐私**：用户上传的人物照片仅用于当前绘本创作流程，严禁擅自外传或挪作他用；连载角色档案仅保存于本地 `~/.workbuddy/data/fairy-tale-picture-book/characters/`。
 - **作者**：Steven的能量场（Skill 版本 `v2.7.0`）
 - **开源协议**：本项目基于 [Apache License 2.0](LICENSE) 开源。

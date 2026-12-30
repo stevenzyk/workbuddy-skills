@@ -171,6 +171,7 @@ When iterating on or extending this skill, follow the **"Separate Rules from Sto
 
 ## Privacy & License
 
+- **Companion Family Skill**: Want to animate your child's everyday crayon or watercolor drawings into short MP4 videos with unique procedural music and narration? Pair this with **[kids-drawing-alive](../kids-drawing-alive/README.en.md)** by the same author.
 - **Privacy & Portraits**: User-uploaded personal photos must be used strictly for creating the requested picture book and never shared externally; saved character profiles stay strictly local under `~/.workbuddy/data/fairy-tale-picture-book/characters/`.
 - **Author**: Steven的能量场 (Skill `v2.7.0`)
 - **License**: Licensed under the [Apache License 2.0](LICENSE).

@@ -7,6 +7,7 @@
 本仓库采用多技能独立子项目（Monorepo）结构，每个 WorkBuddy Skill 拥有独立子目录，并各自维护文档、样例、脚本与开源协议：
 
 - `fairy-tale-picture-book/`（Apache License 2.0）：童话故事绘本（照片定制）技能，包含 `SKILL.md`、`assets/`、`references/`、`scripts/`、`docs/`、`README.md`、`README.en.md` 与 `LICENSE`。
+- `kids-drawing-alive/`（Apache License 2.0）：童画魔法师（儿童画作变动态短视频）技能，包含 `SKILL.md`、`requirements.txt`、`scripts/`、`docs/`、`tools/package_and_verify.py`、`README.md`、`README.en.md` 与 `LICENSE`。
 - `customer-intel-digest/`（MIT License）：B2B 客户情报摘要技能子项目，包含：
   - `customer-intel-digest/customer-intel-digest/`：发布到 WorkBuddy 技能市场的纯只读技能核心包，采用**零外部脚本依赖**的纯 Markdown 指令与 JSON 模板架构。
   - `customer-intel-digest/tools/package_and_verify.py`：仅使用 Python 3 标准库，负责技能包完整性校验与确定性纯净 ZIP 打包，**禁止引入第三方 pip 依赖**。
@@ -51,13 +52,20 @@
 - **依赖约束**：`scripts/build_pdf.py` / `scripts/build_book.py` 依赖 `Pillow` 进行 PDF 生成与裁切排版；`scripts/compile_prompts.py` 仅依赖 Python 标准库与同目录 `build_pdf.py`。
 - **版本与协议同步**：升级 `fairy-tale-picture-book/SKILL.md` 中的 `version` 时，须同步更新 `fairy-tale-picture-book/README.md`、`fairy-tale-picture-book/README.en.md` 以及根目录 `README.md` 的技能目录表。该子项目使用 **Apache License 2.0**（`fairy-tale-picture-book/LICENSE`）。
 
-## 4. 文档同步与提交规范
+## 4. `kids-drawing-alive/` 开发与维护规范
 
-- 根目录 `README.md` 与 `customer-intel-digest/README.md` 保持中英双语同步；`fairy-tale-picture-book/` 保持 `README.md` 与 `README.en.md` 同步。
+- **精确 7 文件核心包**：`kids-drawing-alive/tools/package_and_verify.py` 的 `EXPECTED_FILES` 严格限定为 `SKILL.md`、`requirements.txt` 及 `scripts/{env_check,music_composer,render_drawing,visual_engine,voice_synth}.py`；`docs/`、`README*.md`、`tools/`、`dist/`、`LICENSE` 与 `__pycache__/` 均不打入上传包。
+- **编码与元数据**：核心文件严格使用 UTF-8（无 BOM）+ Unix LF (`\n`)；`SKILL.md` 必须保留 `author: "Steven的能量场"`、`examples_zh` / `examples_en`（各 1–3 条）且严禁包含 `agent_created`。
+- **路径与依赖**：`SKILL.md` 一律通过 `<SKILL_DIR>/scripts/` 调用脚本；`env_check.py` 复用系统 `ffmpeg` 并将 `edge-tts>=7.0.0` 作为可选依赖（断网自动降级为原创配乐 + 同步字幕）。
+- **版本与协议同步**：升级 `version` 时须同步更新 `kids-drawing-alive/README.md`、`kids-drawing-alive/README.en.md` 及根目录 `README.md`。该子项目使用 **Apache License 2.0**（`kids-drawing-alive/LICENSE`）。
+
+## 5. 文档同步与提交规范
+
+- 根目录 `README.md` 与 `customer-intel-digest/README.md` 保持中英双语同步；`fairy-tale-picture-book/` 与 `kids-drawing-alive/` 各自保持 `README.md` 与 `README.en.md` 同步。
 - 升级 `customer-intel-digest` 的 `version` 时，须同步更新 `customer-intel-digest/README.md` 顶部的版本号、中/英文文档中的 ZIP 文件名（`customer-intel-digest/dist/customer-intel-digest-v<version>.zip`）以及根目录 `README.md`。
 - Git 提交遵循 Conventional Commits 风格（如 `feat:`、`fix:`、`docs:`、`chore:`）。
 
-## 5. 变更后必跑验证
+## 6. 变更后必跑验证
 
 每次修改 `customer-intel-digest/` 后，必须在仓库根目录运行以下命令并确认输出 `ALL CHECKS PASSED` 且退出码为 `0`：
 
@@ -69,4 +77,10 @@ python3 customer-intel-digest/tools/package_and_verify.py
 
 ```bash
 python3 -m py_compile fairy-tale-picture-book/scripts/compile_prompts.py fairy-tale-picture-book/scripts/build_book.py fairy-tale-picture-book/scripts/build_pdf.py
+```
+
+每次修改 `kids-drawing-alive/` 后，必须在仓库根目录运行校验打包与语法编译命令并确认退出码为 `0`：
+
+```bash
+python3 kids-drawing-alive/tools/package_and_verify.py
 ```
